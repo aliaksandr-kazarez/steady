@@ -66,6 +66,8 @@ enum SharedGlanceStore {
     var description: String {
       switch self {
       case .noTeamPrefix: return "no team prefix (unsigned build?)"
+      case .keychain(errSecMissingEntitlement):
+        return "keychain status \(errSecMissingEntitlement): the shared keychain group is not in this build's signed entitlements"
       case .keychain(let s): return "keychain status \(s)"
       }
     }
