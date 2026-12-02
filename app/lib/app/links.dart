@@ -3,12 +3,10 @@
 /// pages.
 abstract final class SteadyLinks {
   static final privacy = Uri.parse(
-    'https://aliaksandr-kazarez.github.io/steady/privacy/',
+    'https://steady-hq.github.io/steady/privacy/',
   );
   static final support = Uri.parse(
-    'https://aliaksandr-kazarez.github.io/steady/support/',
+    'https://steady-hq.github.io/steady/support/',
   );
-  static final source = Uri.parse(
-    'https://github.com/aliaksandr-kazarez/steady',
-  );
+  static final source = Uri.parse('https://github.com/steady-hq/steady');
 }

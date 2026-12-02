@@ -82,7 +82,7 @@ enum SteadyGuide {
     about => const [
       (
         label: 'Steady source code (MIT license)',
-        url: 'https://github.com/aliaksandr-kazarez/steady',
+        url: 'https://github.com/steady-hq/steady',
       ),
     ],
     methodology => const [

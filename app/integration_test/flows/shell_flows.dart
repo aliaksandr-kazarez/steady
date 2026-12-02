@@ -170,7 +170,7 @@ Future<void> helpPages(WidgetTester tester) async {
   await tapKey(tester, 'settings.privacy');
   await tapKey(tester, 'settings.support');
   expect(opened.map((u) => u.path), [
-    '/aliaksandr-kazarez/steady',
+    '/steady-hq/steady',
     '/steady/privacy/',
     '/steady/support/',
   ]);

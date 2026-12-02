@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://aliaksandr-kazarez.github.io/steady/">Website</a> ·
-  <a href="https://aliaksandr-kazarez.github.io/steady/privacy/">Privacy</a> ·
-  <a href="https://aliaksandr-kazarez.github.io/steady/support/">Support</a>
+  <a href="https://steady-hq.github.io/steady/">Website</a> ·
+  <a href="https://steady-hq.github.io/steady/privacy/">Privacy</a> ·
+  <a href="https://steady-hq.github.io/steady/support/">Support</a>
 </p>
 
 A free, open-source companion app for people who wear a continuous glucose
