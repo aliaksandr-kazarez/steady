@@ -5,6 +5,7 @@ import '../model/glucose_reading.dart';
 import '../model/source_id.dart';
 import '../model/workout.dart';
 import '../ports/activity_source.dart';
+import '../ports/glucose_export_target.dart';
 import '../ports/glucose_source.dart';
 import '../ports/setup_flow.dart';
 import '../ports/sleep_source.dart';
@@ -258,5 +259,59 @@ final class FakeStepsSource implements StepsSource {
       for (final s in stored)
         if (!s.start.isBefore(from) && s.start.isBefore(to)) s,
     ];
+  }
+}
+
+/// A [GlucoseExportTarget] that keeps what is saved in memory.
+final class FakeGlucoseExportTarget implements GlucoseExportTarget {
+  FakeGlucoseExportTarget({
+    this.name = 'Apple Health',
+    this.grant = true,
+    Iterable<DateTime> others = const [],
+  }) : others = others.toList();
+
+  @override
+  final String name;
+
+  /// What the permission sheet answers.
+  bool grant;
+
+  /// Times of samples other apps saved; tests may change them.
+  final List<DateTime> others;
+
+  /// Every reading saved, in the order saved.
+  final List<GlucoseReading> saved = [];
+
+  /// Each write call's readings.
+  final List<List<GlucoseReading>> writes = [];
+
+  /// When set, writes throw it.
+  Object? writeFailure;
+
+  /// When set, writes throw [writeFailure] only from this write on
+  /// (0 is the first), so earlier pieces land.
+  int failFromWrite = 0;
+
+  /// How many times access was asked for.
+  int accessRequests = 0;
+
+  @override
+  Future<bool> requestAccess() async {
+    accessRequests++;
+    return grant;
+  }
+
+  @override
+  Future<List<DateTime>> othersSamples(DateTime from, DateTime to) async => [
+    for (final t in others)
+      if (!t.isBefore(from) && !t.isAfter(to)) t,
+  ];
+
+  @override
+  Future<void> write(List<GlucoseReading> readings) async {
+    final failure = writeFailure;
+    if (failure != null && writes.length >= failFromWrite) throw failure;
+    writes.add(List.unmodifiable(readings));
+    saved.addAll(readings);
   }
 }

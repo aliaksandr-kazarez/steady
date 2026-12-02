@@ -31,7 +31,7 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>Steady reads blood glucose, steps, workouts and sleep from Apple Health to show them on your day. Nothing leaves your phone.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Steady only reads from Apple Health. It does not save anything to it.</string>
+	<string>Steady saves glucose readings to Apple Health only when you turn on Save to Apple Health in Settings, so other apps can use them.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

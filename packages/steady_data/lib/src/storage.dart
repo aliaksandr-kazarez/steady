@@ -22,6 +22,7 @@ final class SteadyStorage {
     this.workoutImport,
     this.sleepImport,
     this.stepsImport,
+    this.glucoseExport,
     List<SourceId> priority,
   ) : glucose = SqlGlucoseRepository(database, priority: priority),
       logs = SqlLogRepository(database),
@@ -73,6 +74,10 @@ final class SteadyStorage {
       db,
       key: SqlWorkoutImportStore.stepsKey,
     );
+    final glucoseExport = await SqlWorkoutImportStore.open(
+      db,
+      key: SqlWorkoutImportStore.glucoseExportKey,
+    );
     return SteadyStorage._(
       db,
       settings,
@@ -80,6 +85,7 @@ final class SteadyStorage {
       workoutImport,
       sleepImport,
       stepsImport,
+      glucoseExport,
       priority,
     );
   }
@@ -98,6 +104,9 @@ final class SteadyStorage {
 
   /// Whether steps are read from the health store.
   final SqlWorkoutImportStore stepsImport;
+
+  /// Whether glucose is saved to the health store, and what was saved.
+  final SqlWorkoutImportStore glucoseExport;
   final SqlSyncStateStore syncState;
 
   Future<void> close() async {
@@ -109,6 +118,7 @@ final class SteadyStorage {
     await workoutImport.close();
     await sleepImport.close();
     await stepsImport.close();
+    await glucoseExport.close();
     await database.close();
   }
 }

@@ -347,6 +347,7 @@ final class SqlWorkoutImportStore implements WorkoutImportStore {
   static const workoutKey = 'workout_import';
   static const sleepKey = 'sleep_import';
   static const stepsKey = 'steps_import';
+  static const glucoseExportKey = 'glucose_export';
 
   final String _key;
 

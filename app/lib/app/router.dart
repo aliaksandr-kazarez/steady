@@ -182,6 +182,12 @@ StatefulShellBranch _settings(
                   store: deps.stepsImport,
                 ),
               ),
+              BlocProvider(
+                create: (_) => GlucoseExportCubit(
+                  exporter: deps.glucoseExporter,
+                  store: deps.glucoseExport,
+                ),
+              ),
             ],
             child: const SettingsScreen(),
           ),

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../integration_test/flows/insights_flows.dart';
 import '../../integration_test/flows/learn_flows.dart';
+import '../../integration_test/flows/glucose_export_flow.dart';
 import '../../integration_test/flows/health_source_flow.dart';
 import '../../integration_test/flows/librelinkup_flow.dart';
 import '../../integration_test/flows/log_flows.dart';
@@ -51,6 +52,7 @@ void main() {
   testWidgets('import sleep from Apple Health', onPhone(importSleepFromHealth));
   testWidgets('import steps from Apple Health', onPhone(importStepsFromHealth));
   testWidgets('widgets follow Home', onPhone(widgetsFollowHome));
+  testWidgets('save glucose to Apple Health', onPhone(saveGlucoseToHealth));
 }
 
 /// Runs [flow] on a small phone screen (360 x 690 points), like the

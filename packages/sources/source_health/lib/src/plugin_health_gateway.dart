@@ -98,6 +98,40 @@ final class PluginHealthGateway implements HealthGateway {
   }
 
   @override
+  Future<bool> requestGlucoseWriteAccess() async {
+    await _configure();
+    return _guard(
+      () => _health.requestAuthorization(
+        const [_glucose],
+        permissions: const [HealthDataAccess.READ_WRITE],
+      ),
+    );
+  }
+
+  @override
+  Future<void> writeGlucose(List<GlucoseReading> readings) async {
+    await _configure();
+    for (final r in readings) {
+      final ok = await _guard(
+        () => _health.writeHealthData(
+          value: r.mgdl,
+          unit: HealthDataUnit.MILLIGRAM_PER_DECILITER,
+          type: _glucose,
+          startTime: r.time,
+          clientRecordId: glucoseClientRecordId(r),
+          clientRecordVersion: 1,
+        ),
+      );
+      if (!ok) {
+        throw SourceException(
+          SourceErrorKind.unknown,
+          'Could not save the reading at ${r.time.toIso8601String()}',
+        );
+      }
+    }
+  }
+
+  @override
   Future<bool?> hasGlucoseAccess() async {
     await _configure();
     // HealthKit never reveals read access; the plugin answers null there.
@@ -192,6 +226,11 @@ final class PluginHealthGateway implements HealthGateway {
     _ => SourceErrorKind.unknown,
   };
 }
+
+/// The id Health Connect keeps for a reading Steady saved, so saving the
+/// same reading again replaces it instead of adding a second sample.
+String glucoseClientRecordId(GlucoseReading r) =>
+    'steady-glucose-${r.time.millisecondsSinceEpoch}';
 
 /// Copies a plugin glucose data point into a gateway sample, or null when
 /// it holds no number.

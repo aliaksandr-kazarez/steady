@@ -23,8 +23,9 @@ final class HealthSetupTexts {
     body:
         'Your sensor app can save glucose readings to $_name. Steady reads '
         'them, along with steps, workouts and sleep if you allow it, to '
-        'show them next to your day. Steady never writes to $_name, and '
-        'nothing leaves your phone.',
+        'show them next to your day. Steady doesn’t save anything to '
+        '$_name while it reads glucose from there, and nothing leaves your '
+        'phone.',
     actionLabel: 'Continue',
   );
 

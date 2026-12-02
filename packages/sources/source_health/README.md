@@ -60,9 +60,10 @@ turned on, so the app never asks for data it does not show.
 ## Platform setup (done in `app/`)
 
 - iOS: HealthKit entitlement (`Runner/Runner.entitlements`),
-  `NSHealthShareUsageDescription`. Read only, so no update description.
+  `NSHealthShareUsageDescription`, and `NSHealthUpdateUsageDescription`
+  for saving glucose (Settings > Data sources > Save to Apple Health).
 - Android: `FlutterFragmentActivity`, compileSdk 37, minSdk 26,
-  `READ_BLOOD_GLUCOSE`, `READ_STEPS`, `READ_EXERCISE`, `READ_SLEEP`, the
+  `READ_BLOOD_GLUCOSE`, `WRITE_BLOOD_GLUCOSE`, `READ_STEPS`, `READ_EXERCISE`, `READ_SLEEP`, the
   Health Connect `<queries>` entries, the permission-rationale intent filter
   and the `ViewPermissionUsageActivity` alias.
 

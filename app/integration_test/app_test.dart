@@ -8,6 +8,7 @@ import 'package:source_health/source_health.dart';
 
 import 'flows/insights_flows.dart';
 import 'flows/learn_flows.dart';
+import 'flows/glucose_export_flow.dart';
 import 'flows/health_source_flow.dart';
 import 'flows/librelinkup_flow.dart';
 import 'flows/log_flows.dart';
@@ -49,6 +50,7 @@ void main() {
   testWidgets('import sleep from Apple Health', importSleepFromHealth);
   testWidgets('import steps from Apple Health', importStepsFromHealth);
   testWidgets('widgets follow Home', widgetsFollowHome);
+  testWidgets('save glucose to Apple Health', saveGlucoseToHealth);
   test('connect Apple Health', healthSourceFlow);
   testWidgets('connect LibreLinkUp', connectLibreLinkUp);
 

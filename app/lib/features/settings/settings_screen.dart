@@ -128,10 +128,12 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// Data sources: where glucose comes from, and whether steps, workouts and
-/// sleep are read from Apple Health or Health Connect, each with its
-/// state, plus the way to the system page where health access is changed.
-/// The import rows are left out where the phone has no health store.
+/// Data sources: where glucose comes from, whether it is saved to Apple
+/// Health or Health Connect, and whether steps, workouts and sleep are
+/// read from there, each with its state, plus the way to the system page
+/// where health access is changed. The health rows are left out where the
+/// phone has no health store, and the save row while glucose comes from
+/// the health store itself.
 class _DataSourcesSection extends StatelessWidget {
   const _DataSourcesSection();
 
@@ -142,22 +144,29 @@ class _DataSourcesSection extends StatelessWidget {
     final workouts = context.watch<WorkoutImportCubit>();
     final sleep = context.watch<SleepImportCubit>();
     final steps = context.watch<StepsImportCubit>();
+    final export = context.watch<GlucoseExportCubit>();
     final imports = <ImportSwitchCubit>[steps, workouts, sleep];
-    final store = imports
-        .where((c) => c.state.available)
-        .map((c) => c.storeName)
-        .firstOrNull;
-    // A problem with one import is said under the section; otherwise what
-    // the section is about.
-    final problem = imports
-        .where((c) => c.state.available && c.hasProblem)
-        .firstOrNull;
-    final footer =
-        problem?.state.footer ??
-        (store == null ? null : DataSourcesCopy.footer(store));
+    final store = [
+      ...imports,
+      export,
+    ].where((c) => c.state.available).map((c) => c.storeName).firstOrNull;
     return BlocBuilder<SourcesCubit, SourcesState>(
       builder: (context, sources) {
         final row = sources.activeRow;
+        final canSave = export.showsFor(sources.active);
+        // A problem with one switch is said under the section; otherwise
+        // what the section is about, and what saving does while it is on.
+        final problem = [
+          if (canSave) export,
+          ...imports,
+        ].where((c) => c.state.available && c.hasProblem).firstOrNull;
+        final footer =
+            problem?.state.footer ??
+            (canSave && export.state.enabled
+                ? export.state.footer
+                : store == null
+                ? null
+                : DataSourcesCopy.footer(store, canSave: canSave));
         return GroupedSection(
           key: const Key('settings.data'),
           header: DataSourcesCopy.header,
@@ -186,12 +195,21 @@ class _DataSourcesSection extends StatelessWidget {
                 trailing: const GroupedChevron(),
                 onTap: () => context.push(Routes.sources),
               ),
+            if (canSave)
+              _ImportRow(
+                key: const Key('settings.export.row'),
+                switchKey: const Key('settings.export'),
+                title: GlucoseExportCopy.title(export.storeName),
+                subtitle: GlucoseExportCopy.subtitle(row?.name ?? ''),
+                view: export.state,
+                onChanged: export.setEnabled,
+              ),
             if (steps.state.available)
               _ImportRow(
                 key: const Key('settings.steps.row'),
                 switchKey: const Key('settings.steps'),
                 title: StepsImportCopy.title,
-                store: steps.storeName,
+                subtitle: steps.storeName,
                 view: steps.state,
                 onChanged: steps.setEnabled,
               ),
@@ -200,7 +218,7 @@ class _DataSourcesSection extends StatelessWidget {
                 key: const Key('settings.workouts.row'),
                 switchKey: const Key('settings.workouts'),
                 title: WorkoutImportCopy.title,
-                store: workouts.storeName,
+                subtitle: workouts.storeName,
                 view: workouts.state,
                 onChanged: workouts.setEnabled,
               ),
@@ -209,7 +227,7 @@ class _DataSourcesSection extends StatelessWidget {
                 key: const Key('settings.sleep.row'),
                 switchKey: const Key('settings.sleep'),
                 title: SleepImportCopy.title,
-                store: sleep.storeName,
+                subtitle: sleep.storeName,
                 view: sleep.state,
                 onChanged: sleep.setEnabled,
               ),
@@ -228,20 +246,20 @@ class _DataSourcesSection extends StatelessWidget {
   }
 }
 
-/// One import switch: what it reads and from where.
+/// One switch: what it reads or saves, and from or to where.
 class _ImportRow extends StatelessWidget {
   const _ImportRow({
     super.key,
     required this.switchKey,
     required this.title,
-    required this.store,
+    required this.subtitle,
     required this.view,
     required this.onChanged,
   });
 
   final Key switchKey;
   final String title;
-  final String store;
+  final String subtitle;
   final WorkoutImportView view;
   final ValueChanged<bool> onChanged;
 
@@ -249,7 +267,7 @@ class _ImportRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return GroupedRow(
       title: title,
-      subtitle: store,
+      subtitle: subtitle,
       trailing: view.busy
           ? const CupertinoActivityIndicator()
           : Semantics(

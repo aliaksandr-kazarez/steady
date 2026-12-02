@@ -171,6 +171,31 @@ void main() {
       await tester.unmountApp();
     });
 
+    testWidgets('settings: saving glucose to Apple Health', (tester) async {
+      await useTallSurface(tester);
+      await tester.pumpSteadyApp(
+        dependencies: fakeDependencies(
+          settings: onboarded.copyWith(activeSource: () => SourceId.libre3Ble),
+          extraSources: [
+            SourceOption(
+              source: FakeGlucoseSource(id: SourceId.libre3Ble),
+              name: 'Sensor',
+              description: 'Direct connection, as a test stand-in.',
+            ),
+          ],
+          steps: FakeStepsSource(),
+          exportTarget: FakeGlucoseExportTarget(),
+          glucoseExport: InMemoryWorkoutImportStore(
+            WorkoutImportState(enabled: true),
+          ),
+          healthAccessUrl: Uri.parse('app-settings:'),
+        ),
+      );
+      await tester.tapKey('tab.settings');
+      await shot(tester, 'settings_save_to_health');
+      await tester.unmountApp();
+    });
+
     testWidgets('settings: data sources with steps, sleep and health '
         'access', (tester) async {
       await useTallSurface(tester);

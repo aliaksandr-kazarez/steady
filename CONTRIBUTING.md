@@ -1,11 +1,12 @@
 # Contributing
 
 Steady is a lifestyle data viewer, not a medical device. It reads glucose
-that a sensor's own app saved to Apple Health / Health Connect and shows it
-next to the day. It never connects to a sensor, never alerts, and gives no
-diagnosis, dosing or food advice, in code, copy or content. Copy describes
-people by what they use ("people who wear a CGM") and never names a
-condition; `wording_test.dart` and `content/tool/validate_snacks.py`
+that a sensor's own app shares, through Apple Health / Health Connect or
+LibreLinkUp, shows it next to the day, and can save it to Apple Health /
+Health Connect when the person turns that on. It never connects to a
+sensor, never alerts, and gives no diagnosis, dosing or food advice, in
+code, copy or content. Copy describes people by what they use ("people who
+wear a CGM") and never names a condition; `wording_test.dart` and `content/tool/validate_snacks.py`
 enforce this.
 
 ## Code rules

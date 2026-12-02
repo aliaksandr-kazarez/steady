@@ -49,6 +49,8 @@ class AppDependencies {
     WorkoutImportStore? sleepImport,
     this.steps,
     WorkoutImportStore? stepsImport,
+    this.exportTarget,
+    WorkoutImportStore? glucoseExport,
     this.healthAccessUrl,
     UrlOpener? openUrl,
     DiagnosticsLog? log,
@@ -66,6 +68,7 @@ class AppDependencies {
        workoutImport = workoutImport ?? InMemoryWorkoutImportStore(),
        sleepImport = sleepImport ?? InMemoryWorkoutImportStore(),
        stepsImport = stepsImport ?? InMemoryWorkoutImportStore(),
+       glucoseExport = glucoseExport ?? InMemoryWorkoutImportStore(),
        openUrl = openUrl ?? openInBrowser,
        log = log ?? DiagnosticsLog(clock: clock);
 
@@ -125,9 +128,8 @@ class AppDependencies {
     final steps = health == null
         ? null
         : HealthStepsSource(gateway: health.gateway);
-    // LibreLinkUp is not offered to new setups yet; a phone already
-    // connected to it keeps it, and
-    // `--dart-define=STEADY_LIBRELINKUP=true` offers it again.
+    // LibreLinkUp is offered unless the build hides it (see
+    // [offerLibreLinkUp]); a phone already connected to it keeps it.
     final active = await storage.settings.read().then(
       (s) => s.activeSource,
       onError: (_) => null,
@@ -150,6 +152,10 @@ class AppDependencies {
       sleepImport: storage.sleepImport,
       steps: steps,
       stepsImport: storage.stepsImport,
+      exportTarget: health == null
+          ? null
+          : HealthGlucoseExportTarget(gateway: health.gateway),
+      glucoseExport: storage.glucoseExport,
       // Health access is changed in the Settings app on iOS, which opens
       // at Steady's own page; Health Connect has no such link.
       healthAccessUrl: !kIsWeb && Platform.isIOS
@@ -246,6 +252,13 @@ class AppDependencies {
   /// Whether steps are imported.
   final WorkoutImportStore stepsImport;
 
+  /// Where glucose can be saved (Apple Health or Health Connect), or null
+  /// where the phone has no health store.
+  final GlucoseExportTarget? exportTarget;
+
+  /// Whether glucose is saved to [exportTarget], and what was saved.
+  final WorkoutImportStore glucoseExport;
+
   /// Opens the system page where health access is changed; null where
   /// there is none.
   final Uri? healthAccessUrl;
@@ -339,11 +352,29 @@ class AppDependencies {
     ),
   };
 
-  /// Starts background work (sync, workout, sleep and steps import).
-  /// Called once by the app.
+  /// Saves the active source's readings to the health store after each
+  /// change, when turned on in Settings. Null where the phone has no
+  /// health store.
+  late final GlucoseExporter? glucoseExporter = switch (exportTarget) {
+    null => null,
+    final target => GlucoseExporter(
+      target: target,
+      readings: readings,
+      settings: settings,
+      store: glucoseExport,
+      clock: clock,
+    ),
+  };
+
+  /// Starts background work (sync, glucose export, workout, sleep and
+  /// steps import). Called once by the app.
   void start() {
     _sync.start();
     glanceFeed.start();
+    _exportChanges ??= readings.changes.listen(
+      (_) => unawaited(exportGlucose()),
+    );
+    unawaited(exportGlucose());
     unawaited(importWorkouts());
     unawaited(importSleep());
     unawaited(importSteps());
@@ -358,6 +389,26 @@ class AppDependencies {
       importSleep(),
       importSteps(),
     ]);
+    await exportGlucose();
+  }
+
+  StreamSubscription<TimeRange>? _exportChanges;
+
+  /// Saves new readings to the health store when saving is on; failures
+  /// go to the log and are tried again with the next change.
+  Future<void> exportGlucose() async {
+    final exporter = glucoseExporter;
+    if (exporter == null) return;
+    try {
+      final r = await exporter.run();
+      if (r.skipped || (r.ok && r.saved == 0)) return;
+      log.add(
+        'export',
+        r.ok ? 'saved ${r.saved} readings' : 'save failed: ${r.error}',
+      );
+    } on Object catch (e) {
+      log.add('export', 'save failed: $e');
+    }
   }
 
   /// Reads new steps when the import is on; failures go to the log.
@@ -411,6 +462,8 @@ class AppDependencies {
   Future<void> dispose() async {
     await _sync.stop();
     await glanceFeed.stop();
+    await _exportChanges?.cancel();
+    await glucoseExporter?.stop();
     await onDispose?.call();
   }
 }
@@ -504,9 +557,13 @@ Future<LibreLinkUpSource> _libreLinkUpSource(
   return source;
 }
 
-/// Whether new setups can pick LibreLinkUp (off for App Store builds until
-/// it has been through review on its own).
-const offerLibreLinkUp = bool.fromEnvironment('STEADY_LIBRELINKUP');
+/// Whether new setups can pick LibreLinkUp. On by default;
+/// `--dart-define=STEADY_LIBRELINKUP=false` hides it again (a phone
+/// already connected to it keeps it).
+const offerLibreLinkUp = bool.fromEnvironment(
+  'STEADY_LIBRELINKUP',
+  defaultValue: true,
+);
 
 /// How LibreLinkUp is offered in the source list.
 SourceOption libreLinkUpOption(LibreLinkUpSource source) => SourceOption(

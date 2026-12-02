@@ -64,6 +64,30 @@ abstract final class StepsImportCopy {
       'open the app.';
 }
 
+/// Texts for the switch in Settings > Data sources that saves glucose to
+/// the health store. Shown only while glucose comes from somewhere other
+/// than that store.
+abstract final class GlucoseExportCopy {
+  static String title(String store) => 'Save to $store';
+
+  /// Under the title: what is saved.
+  static String subtitle(String source) => 'Glucose from $source';
+
+  /// Under the section: what saving does.
+  static String footer(String store) =>
+      'Each reading Steady receives is saved to $store too, so other apps '
+      'can use it. Readings already in $store are not saved twice.';
+
+  /// Under the section after the access sheet was declined.
+  static String declined(String store) =>
+      'Steady can’t save glucose yet. Allow Blood Glucose for Steady in '
+      '$store, then try again.';
+
+  /// Under the section when the last save failed.
+  static String failed(String store) =>
+      'Couldn’t save to $store. Steady tries again with the next reading.';
+}
+
 /// Texts for the Data sources section of Settings.
 abstract final class DataSourcesCopy {
   static const header = 'Data sources';
@@ -74,14 +98,19 @@ abstract final class DataSourcesCopy {
   static String manageAccess(String store) => '$store access';
   static const manageAccessDetail = 'Opens Settings';
 
-  /// Under the section: Steady reads and never writes, and where access
-  /// is changed. Apple Health shows its access sheet once per kind of
-  /// data, so a switch turned on after access was given at setup asks
-  /// nothing.
-  static String footer(String store) =>
-      'Steady reads from $store and never writes to it. $store asks once '
-      'for each kind of data, so a switch you turn on later may ask '
-      'nothing. To change access, open $store access.';
+  /// Under the section: Steady reads, writes only while saving is on, and
+  /// where access is changed. Apple Health shows its access sheet once
+  /// per kind of data, so a switch turned on after access was given at
+  /// setup asks nothing. [canSave] is true where the save switch shows.
+  static String footer(String store, {bool canSave = false}) {
+    final writes = canSave
+        ? 'Steady reads from $store, and saves to it only while Save to '
+              '$store is on.'
+        : 'Steady reads from $store and never writes to it.';
+    return '$writes $store asks once for each kind of data, so a switch you '
+        'turn on later may ask nothing. To change access, open $store '
+        'access.';
+  }
 }
 
 /// What a Settings import row shows.
@@ -236,6 +265,31 @@ final class SleepImportCubit extends ImportSwitchCubit {
         declined: SleepImportCopy.declined,
         failed: SleepImportCopy.failed,
       );
+}
+
+/// The "Save to Apple Health" switch in Settings > Data sources. Turning
+/// it on shows the store's save sheet, then saves the last two weeks.
+final class GlucoseExportCubit extends ImportSwitchCubit {
+  GlucoseExportCubit({required GlucoseExporter? exporter, required super.store})
+    : super(
+        storeName: exporter?.target.name,
+        enable: exporter == null ? null : () => _enableExport(exporter),
+        disable: exporter?.disable,
+        footer: GlucoseExportCopy.footer,
+        declined: GlucoseExportCopy.declined,
+        failed: GlucoseExportCopy.failed,
+      );
+
+  /// Whether the switch shows while glucose comes from [active]: never
+  /// for the health store itself, the sample data, or no source.
+  bool showsFor(SourceId? active) => state.available && isExportable(active);
+
+  static Future<WorkoutImportResult?> _enableExport(GlucoseExporter e) async {
+    final r = await e.enable();
+    return r == null
+        ? null
+        : WorkoutImportResult(added: r.saved, error: r.error);
+  }
 }
 
 /// The "Steps" switch in Settings > Data sources.

@@ -2,9 +2,9 @@
 /// [HealthGlucoseSource], steps, workouts and sleep through
 /// [HealthActivitySource], finished workouts for the log through
 /// [HealthWorkoutSource], time asleep through [HealthSleepSource], hourly
-/// steps through [HealthStepsSource]. All read through a [HealthGateway];
-/// the real
-/// one is [PluginHealthGateway], tests use `FakeHealthGateway` from
+/// steps through [HealthStepsSource]; glucose is saved back by
+/// [HealthGlucoseExportTarget]. All go through a [HealthGateway]; the
+/// real one is [PluginHealthGateway], tests use `FakeHealthGateway` from
 /// `package:source_health/testing.dart`.
 library;
 
@@ -21,6 +21,7 @@ export 'src/glucose_mapping.dart';
 export 'src/health_activity_source.dart';
 export 'src/health_diagnostics.dart';
 export 'src/health_gateway.dart';
+export 'src/health_glucose_export.dart';
 export 'src/health_glucose_source.dart';
 export 'src/health_sleep_source.dart';
 export 'src/health_steps_source.dart';

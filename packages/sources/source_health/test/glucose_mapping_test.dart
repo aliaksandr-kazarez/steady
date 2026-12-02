@@ -105,6 +105,21 @@ void main() {
   });
 
   group('mapGlucoseSamples', () {
+    test('never reads back what Steady saved itself', () {
+      final t = day.add(const Duration(hours: 8));
+      final m = mapGlucoseSamples(
+        [
+          sample(t, 110, id: 'own', sourceId: steadyAppId),
+          sample(t.add(const Duration(minutes: 5)), 120),
+        ],
+        from: from,
+        to: to,
+      );
+      expect(m.readings.map((r) => r.mgdl), [120]);
+      expect(m.report.own, 1);
+      expect(m.report.toJson()['own'], 1);
+    });
+
     test('converts mmol/L to mg/dL', () {
       final m = mapGlucoseSamples(
         [sample(day, 5.5, unit: HealthGlucoseUnit.mmol)],

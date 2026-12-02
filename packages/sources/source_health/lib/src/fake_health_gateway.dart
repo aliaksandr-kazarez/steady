@@ -70,6 +70,43 @@ final class FakeHealthGateway implements HealthGateway {
     return grant;
   }
 
+  /// How many times the save-glucose sheet was shown.
+  int writeAccessRequests = 0;
+
+  /// What the save-glucose sheet answers.
+  bool grantWrite = true;
+
+  /// When set, saving throws it.
+  SourceException? writeFailure;
+
+  @override
+  Future<bool> requestGlucoseWriteAccess() async {
+    writeAccessRequests++;
+    return grantWrite;
+  }
+
+  /// Saves each reading as a sample from Steady itself, replacing one
+  /// saved before at the same time, like Health Connect does.
+  @override
+  Future<void> writeGlucose(List<GlucoseReading> readings) async {
+    if (writeFailure != null) throw writeFailure!;
+    for (final r in readings) {
+      final id = 'steady-glucose-${r.time.millisecondsSinceEpoch}';
+      glucose
+        ..removeWhere((s) => s.id == id)
+        ..add(
+          HealthGlucoseSample(
+            id: id,
+            time: r.time,
+            value: r.mgdl,
+            unit: HealthGlucoseUnit.mgdl,
+            sourceId: steadyAppId,
+            sourceName: 'Steady',
+          ),
+        );
+    }
+  }
+
   @override
   Future<bool?> hasGlucoseAccess() async => access;
 

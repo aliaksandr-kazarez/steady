@@ -23,6 +23,8 @@ AppDependencies fakeDependencies({
   WorkoutImportStore? workoutImport,
   SleepSource? sleep,
   StepsSource? steps,
+  GlucoseExportTarget? exportTarget,
+  WorkoutImportStore? glucoseExport,
   Uri? healthAccessUrl,
   LicenseLoader? licenses,
 }) => e2eDependencies(
@@ -38,6 +40,8 @@ AppDependencies fakeDependencies({
   workoutImport: workoutImport,
   sleep: sleep,
   steps: steps,
+  exportTarget: exportTarget,
+  glucoseExport: glucoseExport,
   healthAccessUrl: healthAccessUrl,
   licenses: licenses,
 );

@@ -199,6 +199,12 @@ void main() {
       await storage.sleepImport.write(sleep);
       final steps = WorkoutImportState(enabled: true, lastRun: _at(90));
       await storage.stepsImport.write(steps);
+      final export = WorkoutImportState(
+        enabled: true,
+        lastRun: _at(95),
+        handled: {'2026-12-02T08:00:00.000Z': _at(0)},
+      );
+      await storage.glucoseExport.write(export);
       await storage.reads.markRead('what-is-cgm', _at(10));
       await storage.close();
 
@@ -207,6 +213,7 @@ void main() {
       // Sleep has its own row: one switch never moves the other.
       expect(await storage.sleepImport.read(), sleep);
       expect(await storage.stepsImport.read(), steps);
+      expect(await storage.glucoseExport.read(), export);
       expect((await storage.reads.read()).keys, ['what-is-cgm']);
       await storage.close();
     });

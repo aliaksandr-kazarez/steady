@@ -12,6 +12,11 @@ enum HealthPlatform {
   final String label;
 }
 
+/// The bundle id (iOS) and package name (Android) Steady writes to the
+/// health store as. Samples from it are Steady's own exports and are never
+/// read back as glucose.
+const steadyAppId = 'io.github.aliaksandrkazarez.steady';
+
 /// Whether the health store can be used on this phone.
 enum HealthAvailability {
   available,
@@ -165,9 +170,19 @@ abstract interface class HealthGateway {
   /// could not be shown or access was declined where the store says so.
   Future<bool> requestSleepAccess();
 
+  /// Asks to save glucose (and read it, to skip what other apps saved),
+  /// for the export switch in Settings. Same answers as [requestAccess].
+  Future<bool> requestGlucoseWriteAccess();
+
   /// True or false where the store tells, null where it does not (reads
   /// on iOS).
   Future<bool?> hasGlucoseAccess();
+
+  /// Saves each reading as one glucose sample in mg/dL. Where the store
+  /// supports it (Health Connect) a sample saved again replaces the first
+  /// one. Throws [SourceException] when a sample could not be saved; the
+  /// ones before it stay saved.
+  Future<void> writeGlucose(List<GlucoseReading> readings);
 
   /// Glucose samples with `from <= time <= to`, in any order.
   Future<HealthGlucoseRead> readGlucose(DateTime from, DateTime to);

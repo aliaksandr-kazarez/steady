@@ -21,6 +21,7 @@ final class GlucoseMappingReport {
     this.implausible = 0,
     this.unknownUnit = 0,
     this.duplicates = 0,
+    this.own = 0,
     this.writers = const {},
   });
 
@@ -42,6 +43,9 @@ final class GlucoseMappingReport {
   /// Samples dropped because another sample had the same time.
   final int duplicates;
 
+  /// Samples Steady saved itself, never read back.
+  final int own;
+
   /// Display name of each app that wrote a kept reading, with its count.
   final Map<String, int> writers;
 
@@ -53,6 +57,7 @@ final class GlucoseMappingReport {
     'implausible': implausible,
     'unknownUnit': unknownUnit,
     'duplicates': duplicates,
+    'own': own,
     'writers': writers,
   };
 
@@ -66,6 +71,7 @@ final class GlucoseMappingReport {
       other.implausible == implausible &&
       other.unknownUnit == unknownUnit &&
       other.duplicates == duplicates &&
+      other.own == own &&
       _sameCounts(other.writers, writers);
 
   @override
@@ -77,6 +83,7 @@ final class GlucoseMappingReport {
     implausible,
     unknownUnit,
     duplicates,
+    own,
     Object.hashAllUnordered(writers.entries.map((e) => (e.key, e.value))),
   );
 
@@ -116,13 +123,16 @@ double? toMgdl(double value, HealthGlucoseUnit unit) {
 /// app's regular record, not minute values. Typed-in values are left out
 /// unless [includeUserEntered]. When two samples share a time (two apps,
 /// or one app writing twice) the one whose writer id, then sample id,
-/// sorts first wins, so the choice is the same for any window.
+/// sorts first wins, so the choice is the same for any window. Samples
+/// written by one of [ownWriters] (Steady's own exports) are left out, so
+/// Steady never reads back what it saved.
 GlucoseMapping mapGlucoseSamples(
   Iterable<HealthGlucoseSample> samples, {
   required DateTime from,
   required DateTime to,
   SourceId source = SourceId.health,
   bool includeUserEntered = false,
+  Set<String> ownWriters = const {steadyAppId},
 }) {
   final fromUtc = from.toUtc();
   final toUtc = to.toUtc();
@@ -132,12 +142,17 @@ GlucoseMapping mapGlucoseSamples(
   var implausible = 0;
   var unknownUnit = 0;
   var duplicates = 0;
+  var own = 0;
   final best = <int, (HealthGlucoseSample, double)>{};
 
   for (final s in samples) {
     received++;
     if (s.time.isBefore(fromUtc) || !s.time.isBefore(toUtc)) {
       outsideWindow++;
+      continue;
+    }
+    if (ownWriters.contains(s.sourceId)) {
+      own++;
       continue;
     }
     if (s.userEntered && !includeUserEntered) {
@@ -183,6 +198,7 @@ GlucoseMapping mapGlucoseSamples(
       implausible: implausible,
       unknownUnit: unknownUnit,
       duplicates: duplicates,
+      own: own,
       writers: writers,
     ),
   );
