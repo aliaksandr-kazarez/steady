@@ -3,6 +3,12 @@ name: iOS build for TestFlight
 # Builds an UNSIGNED iOS app on every push to main (and by hand) and
 # publishes it as a pre-release "ios-build-<build number>". This repo holds no
 # signing secrets, so the build is not signed here (README, CI/CD).
+#
+# A pull request labelled "testflight" is built too, on every push, so the
+# change can be tried on a phone before it is merged. Its build number is
+# "<yymmddHHMM>.<n>" (n from its change/<n> branch): it never equals a main
+# build number, and the dot marks it as a branch build. Pull requests from
+# forks are never built.
 on:
   push:
     branches: [main]
@@ -13,11 +19,14 @@ on:
       - '.github/workflows/content-links.yml'
       - '.github/workflows/pages.yml'
       - 'site/**'
+  pull_request:
+    types: [labeled, synchronize, reopened]
   workflow_dispatch:
 
-# Only the newest main build matters; a newer push replaces a queued one.
+# Only the newest build of main, or of a pull request, matters; a newer push
+# replaces a queued one.
 concurrency:
-  group: ios-build
+  group: ios-build-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: true
 
 env:
@@ -31,10 +40,22 @@ jobs:
     # macos-latest only has Xcode 26. The xcode-27 image is GA.
     runs-on: xcode-27
     timeout-minutes: 40
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       contains(github.event.pull_request.labels.*.name, 'testflight') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'testflight'))
     permissions:
       contents: write
+    env:
+      # The commit built: the pull request's head, not GitHub's merge preview.
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      HEAD_REF: ${{ github.head_ref }}
+      PR: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
@@ -52,6 +73,12 @@ jobs:
           # an integer that always grows. Version is CalVer from pubspec.
           number=$(date -u +%y%m%d%H%M)
           [[ "$number" =~ ^[0-9]{10}$ ]] || { echo "::error::bad build number $number"; exit 1; }
+          kind=main
+          if [ -n "$PR" ]; then
+            n=${HEAD_REF#change/}
+            [[ "$n" =~ ^[0-9]+$ ]] || n=$PR
+            number="$number.$n"; kind=branch
+          fi
           version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
           [[ "$version" =~ ^[1-9][0-9]*\.[1-9][0-9]*\.(0|[1-9][0-9]*)$ ]] || { echo "::error::pubspec version '$version' is not CalVer YY.M.N"; exit 1; }
           flutter build ipa --release --no-codesign \
@@ -78,10 +105,14 @@ jobs:
           cd ../dist
           shasum -a 256 steady-unsigned.ipa > SHA256SUMS
           cat > build-info.json <<JSON
-          {"version":"$version","build":"$number","commit":"${{ github.sha }}","flutter":"${{ env.FLUTTER_VERSION }}"}
+          {"version":"$version","build":"$number","commit":"$SHA","kind":"$kind","branch":"$HEAD_REF","flutter":"${{ env.FLUTTER_VERSION }}"}
           JSON
           echo "tag=ios-build-$number" >> "$GITHUB_OUTPUT"
-          echo "title=iOS build $version ($number)" >> "$GITHUB_OUTPUT"
+          if [ "$kind" = branch ]; then
+            echo "title=iOS branch build $version ($number) of $HEAD_REF" >> "$GITHUB_OUTPUT"
+          else
+            echo "title=iOS build $version ($number)" >> "$GITHUB_OUTPUT"
+          fi
       - name: Publish pre-release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -89,14 +120,17 @@ jobs:
           TITLE: ${{ steps.build.outputs.title }}
         run: |
           gh release create "$TAG" dist/* -R "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --prerelease --title "$TITLE" \
-            --notes "Unsigned iOS build of ${GITHUB_SHA}."
+            --target "$SHA" --prerelease --title "$TITLE" \
+            --notes "Unsigned iOS build of ${SHA}."
       - name: Remove older iOS builds
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Keep the newest few main builds and, apart from them, the newest
+          # few branch builds (build numbers with a dot).
           gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
-            --jq '[.[] | select(.tag_name | startswith("ios-build-"))] | sort_by(.created_at) | reverse | .[env.KEEP_BUILDS|tonumber:] | .[].tag_name' \
+            --jq '[.[] | select(.tag_name | startswith("ios-build-"))] | group_by(.tag_name | contains("."))
+              | map(sort_by(.created_at) | reverse | .[env.KEEP_BUILDS|tonumber:]) | add // [] | .[].tag_name' \
           | while read -r old; do
               gh release delete "$old" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag
             done
