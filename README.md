@@ -1,4 +1,18 @@
-# Steady
+<p align="center">
+  <img src="site/icon.png" width="96" height="96" alt="Steady app icon">
+</p>
+
+<h1 align="center">Steady</h1>
+
+<p align="center">
+  <a href="https://apps.apple.com/us/app/steady-glucose-meal-log/id6841308834"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" height="48" alt="Download on the App Store"></a>
+</p>
+
+<p align="center">
+  <a href="https://aliaksandr-kazarez.github.io/steady/">Website</a> ·
+  <a href="https://aliaksandr-kazarez.github.io/steady/privacy/">Privacy</a> ·
+  <a href="https://aliaksandr-kazarez.github.io/steady/support/">Support</a>
+</p>
 
 A free, open-source companion app for people who wear a continuous glucose
 monitor (CGM). It shows live glucose, a day chart, meals
@@ -92,3 +106,5 @@ change ships with.
 
 MIT, see [LICENSE](LICENSE). Educational content is written for this project
 and cites public-domain sources (CDC, NIDDK); see each article for credits.
+
+Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.
