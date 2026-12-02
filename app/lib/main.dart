@@ -1,3 +1,4 @@
+// Entry point of the Steady app.
 import 'package:flutter/widgets.dart';
 
 import 'app/app.dart';
