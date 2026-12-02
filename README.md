@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="site/icon.png" width="96" height="96" alt="Steady app icon">
+  <img src="site/app-icon.png" width="96" height="96" alt="Steady app icon">
 </p>
 
 <h1 align="center">Steady</h1>
 
 <p align="center">
-  <a href="https://apps.apple.com/us/app/steady-glucose-meal-log/id6841308834"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" height="48" alt="Download on the App Store"></a>
+  <a href="https://apps.apple.com/us/app/steady-glucose-meal-log/id6841308834"><img src="site/app-store-badge.svg" height="48" alt="Download on the App Store"></a>
 </p>
 
 <p align="center">
