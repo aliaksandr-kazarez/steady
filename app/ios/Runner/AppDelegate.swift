@@ -19,6 +19,27 @@ import WidgetKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SteadyGlance") {
       registerGlanceChannel(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SteadyApp") {
+      registerAppChannel(messenger: registrar.messenger())
+    }
+  }
+
+  /// `steady/app` channel: `version()` answers the installed bundle's
+  /// version and build number, which the release pipeline sets
+  /// (app_version.dart).
+  private func registerAppChannel(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "steady/app", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "version" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let info = Bundle.main.infoDictionary ?? [:]
+      result([
+        "version": info["CFBundleShortVersionString"] as? String ?? "",
+        "build": info["CFBundleVersion"] as? String ?? "",
+      ])
+    }
   }
 
   /// `steady/glance` channel: `publish(json)` keeps the widgets' snapshot

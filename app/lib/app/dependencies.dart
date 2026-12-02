@@ -15,6 +15,7 @@ import 'package:steady_data/steady_data.dart';
 import 'package:steady_features/steady_features.dart';
 
 import 'report_sharer.dart';
+import 'app_version.dart';
 import 'content.dart';
 import 'file_key_value_store.dart';
 import 'glance_channel.dart';
@@ -162,11 +163,9 @@ class AppDependencies {
           ? Uri.parse('app-settings:')
           : null,
       log: log,
-      // CI passes "26.11.1 (2611301200)"; local builds say so instead.
-      version: const String.fromEnvironment(
-        'STEADY_VERSION',
-        defaultValue: 'local build',
-      ),
+      // The installed app's own version and build, e.g. "26.12.1
+      // (2612022045)": the release pipeline sets them (app_version.dart).
+      version: await installedVersion(),
       onDispose: storage.close,
       glance: _platformGlance(),
     );

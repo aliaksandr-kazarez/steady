@@ -1,8 +1,10 @@
 name: steady
 description: "Steady: a free, open-source glucose lifestyle app for people who wear a continuous glucose monitor."
 publish_to: 'none'
-# CalVer YY.M.N: it changes only when a build ships to the App Store.
-# The build number is set by CI (README, CI/CD).
+# CalVer YY.M.N: the lowest version a build may carry. Nobody bumps it
+# after a release: the release upload moves past versions the App Store
+# already closed, and the app shows the version of its own bundle. The
+# build number is set by CI (README, CI/CD).
 version: 26.12.1+1
 resolution: workspace
 

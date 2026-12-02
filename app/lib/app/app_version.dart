@@ -1,0 +1,44 @@
+import 'package:flutter/services.dart';
+
+/// The version Settings shows, read from the installed app at launch.
+///
+/// The release pipeline may give an upload a newer version than the one in
+/// `pubspec.yaml` (when the App Store has already closed that one), and it
+/// writes that version into the app bundle. Reading the bundle at runtime
+/// keeps Settings in step with what testers and the App Store see, so the
+/// source never needs a version bump after a release.
+///
+/// iOS answers from `CFBundleShortVersionString` / `CFBundleVersion`
+/// (`AppDelegate.swift`), Android from `versionName` / `versionCode`
+/// (`MainActivity.kt`), over `steady/app`.
+const appChannel = MethodChannel('steady/app');
+
+/// "26.12.1 (2612022045)" from the installed app. When the platform has no
+/// answer (tests, web), falls back to [defined] (the `STEADY_VERSION`
+/// build define), then to "local build".
+Future<String> installedVersion({
+  MethodChannel channel = appChannel,
+  String defined = const String.fromEnvironment('STEADY_VERSION'),
+}) async {
+  Map<Object?, Object?>? info;
+  try {
+    info = await channel.invokeMapMethod<Object?, Object?>('version');
+  } on Object {
+    info = null;
+  }
+  return versionLabel(info) ?? (defined.isEmpty ? 'local build' : defined);
+}
+
+/// "version (build)" from the platform's answer, or null when it has no
+/// version. A missing or empty build number shows the version alone.
+String? versionLabel(Map<Object?, Object?>? info) {
+  final version = _text(info?['version']);
+  if (version == null) return null;
+  final build = _text(info?['build']);
+  return build == null ? version : '$version ($build)';
+}
+
+String? _text(Object? value) {
+  final s = value?.toString().trim();
+  return s == null || s.isEmpty ? null : s;
+}

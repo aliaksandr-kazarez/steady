@@ -93,9 +93,11 @@ Free GitHub Actions, and no signing keys or store credentials in this repo:
   the pre-release `ios-build-<build number>`. Nothing is signed or uploaded to a store from here.
 - `release.yml`, on `v*` tags: unsigned Android and iOS artifacts.
 
-Version is CalVer `YY.M.N` in `app/pubspec.yaml`, without leading zeros
-(`26.1.1`, not `26.01.1`). Build number is the UTC time `yymmddHHMM` of the
-build.
+Version is CalVer `YY.M.N`, without leading zeros (`26.1.1`, not
+`26.01.1`); `app/pubspec.yaml` holds the lowest one a build may carry, and a
+store upload may move it forward. The app shows the version and build of
+its own installed bundle in Settings. Build number is the UTC time
+`yymmddHHMM` of the build.
 
 ## Contributing
 

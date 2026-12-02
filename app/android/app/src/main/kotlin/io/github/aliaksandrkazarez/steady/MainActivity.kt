@@ -1,5 +1,6 @@
 package io.github.aliaksandrkazarez.steady
 
+import android.os.Build
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -18,6 +19,23 @@ class MainActivity : FlutterFragmentActivity() {
                 } else {
                     GlanceWidgetProvider.publish(applicationContext, json)
                     result.success(null)
+                }
+            }
+        // `steady/app`: version() answers the installed app's version name
+        // and code, which the build sets (app_version.dart).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "steady/app")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "version") {
+                    result.notImplemented()
+                } else {
+                    val info = packageManager.getPackageInfo(packageName, 0)
+                    val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        info.longVersionCode
+                    } else {
+                        @Suppress("DEPRECATION")
+                        info.versionCode.toLong()
+                    }
+                    result.success(mapOf("version" to (info.versionName ?: ""), "build" to code.toString()))
                 }
             }
     }
