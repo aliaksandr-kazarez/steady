@@ -24,7 +24,5 @@ enforce this.
 
 Issues and pull requests are welcome. Changes land on `main` through an
 automated publishing step rather than the merge button: an accepted pull
-request is applied with its commits and your authorship kept, appears on
-`main` as a commit under your name, and the pull request is then closed
-with a link to it. Pull requests opened by `steady-glider[bot]` are the
-maintainers' own changes going through the same checks.
+request is applied by the maintainer, lands on `main` as one commit, and
+the pull request is then closed with a link to it.

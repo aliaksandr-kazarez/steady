@@ -7,7 +7,10 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # The event is part of the group: a pull request run that starts just
+  # as its change lands reports main as its ref, and must not cancel the
+  # run of main itself.
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   # Cancel superseded PR runs, but let every main run finish so the slow
   # emulator e2e isn't cancelled each time another PR merges.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
