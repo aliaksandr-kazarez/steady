@@ -1,0 +1,32 @@
+// CI only (copied to ~/.gradle/init.d/ by .github/workflows/ci.yml).
+// GitHub runners get HTTP 429 from Maven Central at times, which fails the
+// Android build before any test runs. Resolve Maven Central artifacts from
+// Google's public mirror instead, for every build in the composite (the app
+// and Flutter's own Gradle plugin build).
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def useMirror = { RepositoryHandler repos ->
+    repos.withType(MavenArtifactRepository).configureEach { repo ->
+        if (repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+            repo.url = uri(mirror)
+        }
+    }
+}
+
+beforeSettings { settings ->
+    // The plugin portal redirects to Maven Central; ask the mirror first.
+    settings.pluginManagement.repositories {
+        maven {
+            name = 'MavenCentralMirror'
+            url = uri(mirror)
+        }
+        gradlePluginPortal()
+    }
+    useMirror(settings.pluginManagement.repositories)
+    useMirror(settings.dependencyResolutionManagement.repositories)
+}
+
+allprojects {
+    useMirror(buildscript.repositories)
+    useMirror(repositories)
+}

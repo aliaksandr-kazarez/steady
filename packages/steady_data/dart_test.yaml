@@ -1,0 +1,3 @@
+tags:
+  benchmark:
+    description: One year of one-minute data; prints timings, loose budgets.

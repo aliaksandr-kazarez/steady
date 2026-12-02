@@ -1,0 +1,1 @@
+{"status":4,"data":{"step":{"type":"tou","componentName":"AcceptDocument","props":{"reaccept":true,"titleKey":"Common.termsOfUse","type":"tou"}},"user":{"accountType":"pat","country":"DE","uiLanguage":"en-US"},"authTicket":{"token":"eyJhbGciOiJIUzI1NiJ9.step.signature","expires":1764501200,"duration":3600000}}}

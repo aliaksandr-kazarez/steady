@@ -1,0 +1,15 @@
+name: source_demo
+description: "Deterministic simulated glucose source for development, demos, goldens and headless e2e tests."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  steady_core:
+    path: ../../steady_core
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

@@ -1,0 +1,71 @@
+{
+  "_note": "Native maps as the iOS side of the health plugin 14 sends them. A watch and a sleep app both record the night ending 2026-11-30; steps are hourly interval totals. Workouts: an Apple Watch run and a strength session from a phone app.",
+  "steps": [
+    {
+      "uuid": "",
+      "value": 412,
+      "date_from": 1796025600000,
+      "date_to": 1796029200000,
+      "source_id": "com.apple.health",
+      "source_name": "Health"
+    },
+    {
+      "uuid": "",
+      "value": 0,
+      "date_from": 1796029200000,
+      "date_to": 1796032800000,
+      "source_id": "com.apple.health",
+      "source_name": "Health"
+    }
+  ],
+  "sleep": [
+    {
+      "uuid": "s-1",
+      "value": 0,
+      "date_from": 1795996800000,
+      "date_to": 1796004000000,
+      "source_id": "com.apple.health.watch",
+      "source_name": "Apple Watch"
+    },
+    {
+      "uuid": "s-2",
+      "value": 0,
+      "date_from": 1796002200000,
+      "date_to": 1796011200000,
+      "source_id": "com.apple.health.watch",
+      "source_name": "Apple Watch"
+    },
+    {
+      "uuid": "s-3",
+      "value": 0,
+      "date_from": 1795998600000,
+      "date_to": 1796007600000,
+      "source_id": "com.example.sleep",
+      "source_name": "Sleep app"
+    }
+  ],
+  "workouts": [
+    {
+      "uuid": "w-run",
+      "value": 0,
+      "date_from": 1796025600000,
+      "date_to": 1796027700000,
+      "source_id": "com.apple.health.watch",
+      "source_name": "Apple Watch",
+      "workoutActivityType": "RUNNING",
+      "totalEnergyBurned": 310,
+      "totalEnergyBurnedUnit": "KILOCALORIE",
+      "totalDistance": 5200,
+      "totalDistanceUnit": "METER"
+    },
+    {
+      "uuid": "w-gym",
+      "value": 0,
+      "date_from": 1796040000000,
+      "date_to": 1796042700000,
+      "source_id": "com.example.gym",
+      "source_name": "Gym app",
+      "workoutActivityType": "TRADITIONAL_STRENGTH_TRAINING"
+    }
+  ]
+}

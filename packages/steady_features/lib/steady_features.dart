@@ -1,0 +1,37 @@
+/// Pure Dart feature logic for Steady: Cubits, screen state and copy. No
+/// Flutter imports.
+library;
+
+export 'src/copy/formats.dart';
+export 'src/copy/insight_copy.dart';
+export 'src/copy/range_copy.dart';
+export 'src/copy/shell_copy.dart';
+export 'src/copy/templates.dart';
+export 'src/copy/wording.dart';
+export 'src/diagnostics/diagnostics_cubit.dart';
+export 'src/diagnostics/diagnostics_log.dart';
+export 'src/glance/glance_composer.dart';
+export 'src/glance/glance_feed.dart';
+export 'src/insights/insights_cubit.dart';
+export 'src/insights/insights_inputs.dart';
+export 'src/insights/insights_view.dart';
+export 'src/insights/weekly_summary_cubit.dart';
+export 'src/learn/learn_cubit.dart';
+export 'src/learn/read_suggestion_cubit.dart';
+export 'src/learn/read_triggers.dart';
+export 'src/learn/snack_picker.dart';
+export 'src/log/log_copy.dart';
+export 'src/log/log_editor_cubit.dart';
+export 'src/log/recent_meals.dart';
+export 'src/onboarding/onboarding_cubit.dart';
+export 'src/settings/open_source.dart';
+export 'src/settings/settings_cubit.dart';
+export 'src/settings/workout_import_cubit.dart';
+export 'src/sources/active_source_sync.dart';
+export 'src/sources/setup_cubit.dart';
+export 'src/sources/source_catalog.dart';
+export 'src/sources/sources_cubit.dart';
+export 'src/today/chart_viewport.dart';
+export 'src/today/today_copy.dart';
+export 'src/today/today_cubit.dart';
+export 'src/today/today_state.dart';

@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "generatedAt": 1796222460000,
+  "readingTime": null,
+  "mgdl": null,
+  "valueText": "--",
+  "unitLabel": "mg/dL",
+  "trend": null,
+  "trendLabel": "No trend",
+  "band": null,
+  "bandLabel": "",
+  "isStale": true,
+  "targetLow": 70.0,
+  "targetHigh": 180.0,
+  "last3Hours": [],
+  "last12Hours": [],
+  "chartLow": 30.0,
+  "chartHigh": 220.0,
+  "moments": [
+    {
+      "at": 1796222460000,
+      "ageText": "No readings yet",
+      "isStale": true
+    }
+  ],
+  "score": null
+}

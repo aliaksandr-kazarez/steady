@@ -1,0 +1,8 @@
+{
+  "_note": "Native maps as the Android side of the health plugin 14 sends them for BLOOD_GLUCOSE in mg/dL. Health Connect keeps mmol/L, so values carry float noise from the conversion. Times are ms since epoch, 2026-11-30 UTC.",
+  "points": [
+    {"uuid": "hc-1", "value": 99.00000000000001, "date_from": 1796025600000, "date_to": 1796025600000, "source_id": "com.freestylelibre3.app.de", "source_name": "", "recording_method": 2},
+    {"uuid": "hc-2", "value": 113.51466, "date_from": 1796025900000, "date_to": 1796025900000, "source_id": "com.freestylelibre3.app.de", "source_name": "", "recording_method": 2},
+    {"uuid": "hc-3", "value": 5.6, "date_from": 1796026200000, "date_to": 1796026200000, "source_id": "com.example.misconfigured", "source_name": "", "recording_method": 0}
+  ]
+}

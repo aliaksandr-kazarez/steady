@@ -1,0 +1,66 @@
+@Tags(['e2e'])
+library;
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../integration_test/flows/insights_flows.dart';
+import '../../integration_test/flows/learn_flows.dart';
+import '../../integration_test/flows/health_source_flow.dart';
+import '../../integration_test/flows/librelinkup_flow.dart';
+import '../../integration_test/flows/log_flows.dart';
+import '../../integration_test/flows/range_flows.dart';
+import '../../integration_test/flows/shell_flows.dart';
+import '../../integration_test/flows/today_flows.dart';
+import '../../integration_test/flows/widget_flows.dart';
+import '../../integration_test/flows/workout_import_flow.dart';
+
+/// Headless end-to-end: the same flows as `integration_test/`, run under
+/// `flutter test` so CI exercises whole-app behaviour on every push.
+void main() {
+  testWidgets('first run to Home', onPhone(firstRunToHome));
+  testWidgets('switch units', onPhone(switchUnits));
+  testWidgets('help pages', onPhone(helpPages));
+  testWidgets('about Steady in the Library', onPhone(aboutSteadyInLibrary));
+  testWidgets('connect the demo source', onPhone(connectDemoSource));
+  testWidgets('choose a target range', onPhone(chooseTargetRange));
+  testWidgets(
+    'browse insights and share a week',
+    onPhone(browseInsightsAndShareWeek),
+  );
+  testWidgets(
+    'read in context and in the Library',
+    onPhone(readInContextAndLibrary),
+  );
+  testWidgets(
+    'see the live value and scrub the day',
+    onPhone(seeLiveValueAndScrubDay),
+  );
+  test('connect Apple Health', healthSourceFlow);
+  testWidgets('connect LibreLinkUp', onPhone(connectLibreLinkUp));
+  testWidgets('log a meal from Home', onPhone(logMealFromHome));
+  testWidgets(
+    'log, edit and delete an activity',
+    onPhone(logActivityEditAndDelete),
+  );
+  testWidgets('browse past days on Home', onPhone(browsePastDaysOnHome));
+  testWidgets(
+    'import workouts from Apple Health',
+    onPhone(importWorkoutsFromHealth),
+  );
+  testWidgets('import sleep from Apple Health', onPhone(importSleepFromHealth));
+  testWidgets('import steps from Apple Health', onPhone(importStepsFromHealth));
+  testWidgets('widgets follow Home', onPhone(widgetsFollowHome));
+}
+
+/// Runs [flow] on a small phone screen (360 x 690 points), like the
+/// emulator in CI, so a flow that only works on the default 800 x 600 test
+/// window, where long pages wrap less, fails here first.
+Future<void> Function(WidgetTester) onPhone(
+  Future<void> Function(WidgetTester) flow,
+) => (tester) async {
+  tester.view.physicalSize = const Size(360, 690) * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await flow(tester);
+};

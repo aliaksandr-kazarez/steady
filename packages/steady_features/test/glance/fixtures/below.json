@@ -1,0 +1,661 @@
+{
+  "v": 1,
+  "generatedAt": 1796222460000,
+  "readingTime": 1796222160000,
+  "mgdl": 65.5,
+  "valueText": "66",
+  "unitLabel": "mg/dL",
+  "trend": "flat",
+  "trendLabel": "Steady",
+  "band": "low",
+  "bandLabel": "Below range",
+  "isStale": false,
+  "targetLow": 70.0,
+  "targetHigh": 180.0,
+  "last3Hours": [
+    [
+      1796211660000,
+      90.0
+    ],
+    [
+      1796211960000,
+      90.0
+    ],
+    [
+      1796212260000,
+      90.0
+    ],
+    [
+      1796212560000,
+      90.0
+    ],
+    [
+      1796212860000,
+      90.0
+    ],
+    [
+      1796213160000,
+      90.0
+    ],
+    [
+      1796213460000,
+      90.0
+    ],
+    [
+      1796213760000,
+      90.0
+    ],
+    [
+      1796214060000,
+      90.0
+    ],
+    [
+      1796214360000,
+      90.0
+    ],
+    [
+      1796214660000,
+      90.0
+    ],
+    [
+      1796214960000,
+      90.0
+    ],
+    [
+      1796215260000,
+      90.0
+    ],
+    [
+      1796215560000,
+      90.0
+    ],
+    [
+      1796215860000,
+      90.0
+    ],
+    [
+      1796216160000,
+      90.0
+    ],
+    [
+      1796216460000,
+      90.0
+    ],
+    [
+      1796216760000,
+      90.0
+    ],
+    [
+      1796217060000,
+      90.0
+    ],
+    [
+      1796217360000,
+      90.0
+    ],
+    [
+      1796217660000,
+      90.0
+    ],
+    [
+      1796217960000,
+      90.0
+    ],
+    [
+      1796218260000,
+      90.0
+    ],
+    [
+      1796218560000,
+      90.0
+    ],
+    [
+      1796218860000,
+      90.0
+    ],
+    [
+      1796219160000,
+      90.0
+    ],
+    [
+      1796219460000,
+      90.0
+    ],
+    [
+      1796219760000,
+      90.0
+    ],
+    [
+      1796220060000,
+      90.0
+    ],
+    [
+      1796220360000,
+      86.5
+    ],
+    [
+      1796220660000,
+      83.0
+    ],
+    [
+      1796220960000,
+      79.5
+    ],
+    [
+      1796221260000,
+      76.0
+    ],
+    [
+      1796221560000,
+      72.5
+    ],
+    [
+      1796221860000,
+      69.0
+    ],
+    [
+      1796222160000,
+      65.5
+    ]
+  ],
+  "last12Hours": [
+    [
+      1796179260000,
+      90.0
+    ],
+    [
+      1796179560000,
+      90.0
+    ],
+    [
+      1796180460000,
+      90.0
+    ],
+    [
+      1796181360000,
+      90.0
+    ],
+    [
+      1796182260000,
+      90.0
+    ],
+    [
+      1796183160000,
+      90.0
+    ],
+    [
+      1796184060000,
+      90.0
+    ],
+    [
+      1796184960000,
+      90.0
+    ],
+    [
+      1796185860000,
+      90.0
+    ],
+    [
+      1796186760000,
+      90.0
+    ],
+    [
+      1796187660000,
+      90.0
+    ],
+    [
+      1796188560000,
+      90.0
+    ],
+    [
+      1796189460000,
+      90.0
+    ],
+    [
+      1796190360000,
+      90.0
+    ],
+    [
+      1796191260000,
+      90.0
+    ],
+    [
+      1796192160000,
+      90.0
+    ],
+    [
+      1796193060000,
+      90.0
+    ],
+    [
+      1796193960000,
+      90.0
+    ],
+    [
+      1796194860000,
+      90.0
+    ],
+    [
+      1796195760000,
+      90.0
+    ],
+    [
+      1796196660000,
+      90.0
+    ],
+    [
+      1796197560000,
+      90.0
+    ],
+    [
+      1796198460000,
+      90.0
+    ],
+    [
+      1796199360000,
+      90.0
+    ],
+    [
+      1796200260000,
+      90.0
+    ],
+    [
+      1796201160000,
+      90.0
+    ],
+    [
+      1796202060000,
+      90.0
+    ],
+    [
+      1796202960000,
+      90.0
+    ],
+    [
+      1796203860000,
+      90.0
+    ],
+    [
+      1796204760000,
+      90.0
+    ],
+    [
+      1796205660000,
+      90.0
+    ],
+    [
+      1796206560000,
+      90.0
+    ],
+    [
+      1796207460000,
+      90.0
+    ],
+    [
+      1796208360000,
+      90.0
+    ],
+    [
+      1796209260000,
+      90.0
+    ],
+    [
+      1796210160000,
+      90.0
+    ],
+    [
+      1796211060000,
+      90.0
+    ],
+    [
+      1796211960000,
+      90.0
+    ],
+    [
+      1796212860000,
+      90.0
+    ],
+    [
+      1796213760000,
+      90.0
+    ],
+    [
+      1796214660000,
+      90.0
+    ],
+    [
+      1796215560000,
+      90.0
+    ],
+    [
+      1796216460000,
+      90.0
+    ],
+    [
+      1796217360000,
+      90.0
+    ],
+    [
+      1796218260000,
+      90.0
+    ],
+    [
+      1796219160000,
+      90.0
+    ],
+    [
+      1796220060000,
+      90.0
+    ],
+    [
+      1796220660000,
+      83.0
+    ],
+    [
+      1796220960000,
+      79.5
+    ],
+    [
+      1796221560000,
+      72.5
+    ],
+    [
+      1796221860000,
+      69.0
+    ],
+    [
+      1796222160000,
+      65.5
+    ]
+  ],
+  "chartLow": 55.5,
+  "chartHigh": 190.0,
+  "moments": [
+    {
+      "at": 1796222460000,
+      "ageText": "5 min ago",
+      "isStale": false
+    },
+    {
+      "at": 1796222520000,
+      "ageText": "6 min ago",
+      "isStale": false
+    },
+    {
+      "at": 1796222580000,
+      "ageText": "7 min ago",
+      "isStale": false
+    },
+    {
+      "at": 1796222640000,
+      "ageText": "8 min ago",
+      "isStale": false
+    },
+    {
+      "at": 1796222700000,
+      "ageText": "9 min ago",
+      "isStale": false
+    },
+    {
+      "at": 1796222760000,
+      "ageText": "10 min ago",
+      "isStale": false
+    },
+    {
+      "at": 1796222820000,
+      "ageText": "11 min ago",
+      "isStale": false
+    },
+    {
+      "at": 1796222880000,
+      "ageText": "12 min ago",
+      "isStale": false
+    },
+    {
+      "at": 1796222940000,
+      "ageText": "13 min ago",
+      "isStale": false
+    },
+    {
+      "at": 1796223000000,
+      "ageText": "14 min ago",
+      "isStale": false
+    },
+    {
+      "at": 1796223060000,
+      "ageText": "15 min ago",
+      "isStale": false
+    },
+    {
+      "at": 1796223061000,
+      "ageText": "No reading for 15 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223120000,
+      "ageText": "No reading for 16 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223180000,
+      "ageText": "No reading for 17 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223240000,
+      "ageText": "No reading for 18 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223300000,
+      "ageText": "No reading for 19 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223360000,
+      "ageText": "No reading for 20 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223420000,
+      "ageText": "No reading for 21 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223480000,
+      "ageText": "No reading for 22 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223540000,
+      "ageText": "No reading for 23 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223600000,
+      "ageText": "No reading for 24 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223660000,
+      "ageText": "No reading for 25 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223720000,
+      "ageText": "No reading for 26 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223780000,
+      "ageText": "No reading for 27 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223840000,
+      "ageText": "No reading for 28 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223900000,
+      "ageText": "No reading for 29 min",
+      "isStale": true
+    },
+    {
+      "at": 1796223960000,
+      "ageText": "No reading for 30 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224020000,
+      "ageText": "No reading for 31 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224080000,
+      "ageText": "No reading for 32 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224140000,
+      "ageText": "No reading for 33 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224200000,
+      "ageText": "No reading for 34 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224260000,
+      "ageText": "No reading for 35 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224320000,
+      "ageText": "No reading for 36 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224380000,
+      "ageText": "No reading for 37 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224440000,
+      "ageText": "No reading for 38 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224500000,
+      "ageText": "No reading for 39 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224560000,
+      "ageText": "No reading for 40 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224620000,
+      "ageText": "No reading for 41 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224680000,
+      "ageText": "No reading for 42 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224740000,
+      "ageText": "No reading for 43 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224800000,
+      "ageText": "No reading for 44 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224860000,
+      "ageText": "No reading for 45 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224920000,
+      "ageText": "No reading for 46 min",
+      "isStale": true
+    },
+    {
+      "at": 1796224980000,
+      "ageText": "No reading for 47 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225040000,
+      "ageText": "No reading for 48 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225100000,
+      "ageText": "No reading for 49 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225160000,
+      "ageText": "No reading for 50 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225220000,
+      "ageText": "No reading for 51 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225280000,
+      "ageText": "No reading for 52 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225340000,
+      "ageText": "No reading for 53 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225400000,
+      "ageText": "No reading for 54 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225460000,
+      "ageText": "No reading for 55 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225520000,
+      "ageText": "No reading for 56 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225580000,
+      "ageText": "No reading for 57 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225640000,
+      "ageText": "No reading for 58 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225700000,
+      "ageText": "No reading for 59 min",
+      "isStale": true
+    },
+    {
+      "at": 1796225760000,
+      "ageText": "No reading since 14:36",
+      "isStale": true
+    }
+  ],
+  "score": null
+}

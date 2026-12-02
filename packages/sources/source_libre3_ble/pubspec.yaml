@@ -1,0 +1,17 @@
+name: source_libre3_ble
+description: "Direct Libre 3 Bluetooth source: protocol in Dart over an abstract BLE transport."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  meta: ^1.19.0
+  pointycastle: ^4.0.0
+  steady_core:
+    path: ../../steady_core
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

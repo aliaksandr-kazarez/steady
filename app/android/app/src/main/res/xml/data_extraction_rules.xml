@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: keep the glucose database and the secure storage
+     (LibreLinkUp sign-in) out of cloud backup and
+     device transfer. getApplicationSupportDirectory() is filesDir. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="db/" />
+        <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="db/" />
+        <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+    </device-transfer>
+</data-extraction-rules>

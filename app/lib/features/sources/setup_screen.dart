@@ -1,0 +1,209 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:steady_core/steady_core.dart';
+import 'package:steady_features/steady_features.dart';
+import 'package:steady_ui/steady_ui.dart' hide SourceStatus, SourceState;
+
+import '../../l10n/gen/app_localizations.dart';
+
+/// The one screen every source's setup renders with. It shows the current
+/// [SetupStep] and answers it through the [SetupCubit].
+class SetupScreen extends StatefulWidget {
+  const SetupScreen({super.key});
+
+  @override
+  State<SetupScreen> createState() => _SetupScreenState();
+}
+
+class _SetupScreenState extends State<SetupScreen> {
+  final _fields = <String, TextEditingController>{};
+
+  TextEditingController _controller(SetupField f) => _fields.putIfAbsent(
+    f.key,
+    () => TextEditingController(text: f.initialValue),
+  );
+
+  @override
+  void dispose() {
+    for (final c in _fields.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _close(BuildContext context) {
+    if (context.canPop()) context.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.steady;
+    final l = AppLocalizations.of(context);
+    return BlocBuilder<SetupCubit, SetupState>(
+      builder: (context, state) {
+        final cubit = context.read<SetupCubit>();
+        final step = state.step;
+        final body = <Widget>[
+          if (step.body != null)
+            Padding(
+              padding: EdgeInsets.only(bottom: t.space.l),
+              child: Text(
+                step.body!,
+                key: const Key('setup.body'),
+                style: t.type.body.copyWith(color: t.colors.labelSecondary),
+              ),
+            ),
+          if (step is SetupInfo && step.isWarning)
+            ErrorBanner(message: step.title),
+          if (step is SetupCredentials) ...[
+            if (step.errorText != null) ErrorBanner(message: step.errorText!),
+            SizedBox(height: t.space.s),
+            AutofillGroup(
+              child: GroupedSection(
+                children: [
+                  for (final f in step.fields)
+                    TextFieldRow(
+                      key: Key('setup.field.${f.key}'),
+                      placeholder: f.label,
+                      semanticLabel: f.label,
+                      controller: _controller(f),
+                      keyboardType: f.kind == SetupFieldKind.email
+                          ? TextInputType.emailAddress
+                          : null,
+                      obscureText: f.kind == SetupFieldKind.password,
+                      autofillHints: switch (f.kind) {
+                        SetupFieldKind.email => const [AutofillHints.email],
+                        SetupFieldKind.password => const [
+                          AutofillHints.password,
+                        ],
+                        _ => null,
+                      },
+                      textInputAction: f == step.fields.last
+                          ? TextInputAction.done
+                          : TextInputAction.next,
+                      onSubmitted: f == step.fields.last && !state.busy
+                          ? (_) => cubit.submit({
+                              for (final e in _fields.entries)
+                                e.key: e.value.text,
+                            })
+                          : null,
+                    ),
+                ],
+              ),
+            ),
+          ],
+          if (step is SetupSearching || state.busy)
+            LoadingState(message: l.setupWorking),
+        ];
+        final String? actionLabel = switch (step) {
+          SetupInfo(:final actionLabel) => actionLabel,
+          SetupPermission(:final actionLabel) => actionLabel,
+          SetupCredentials(:final actionLabel) => actionLabel,
+          SetupScanSensor(:final actionLabel) => actionLabel,
+          SetupSearching() => null,
+          SetupDone() => l.setupDoneAction,
+          SetupFailed(:final canRetry) => canRetry ? l.commonTryAgain : null,
+        };
+        return ColoredBox(
+          color: t.colors.background,
+          child: Stack(
+            children: [
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: GlowBackdrop(
+                  color: t.colors.glucoseInRange,
+                  neutral: true,
+                ),
+              ),
+              Positioned.fill(
+                child: SafeArea(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: t.space.l),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          height: 44,
+                          child: Row(
+                            children: [
+                              if (step is! SetupDone)
+                                PlainButton(
+                                  key: const Key('setup.cancel'),
+                                  label: l.commonCancel,
+                                  onPressed: () => _close(context),
+                                ),
+                              const Spacer(),
+                              Text(
+                                state.sourceName,
+                                style: t.type.headline.copyWith(
+                                  color: t.colors.labelPrimary,
+                                ),
+                              ),
+                              const Spacer(),
+                              const SizedBox(width: 60),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: ListView(
+                            padding: EdgeInsets.only(top: t.space.xxl),
+                            children: [
+                              if (step is SetupDone)
+                                Padding(
+                                  padding: EdgeInsets.only(bottom: t.space.m),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: SteadyIcon(
+                                      SteadyGlyph.check,
+                                      size: 32,
+                                      color: t.colors.live,
+                                    ),
+                                  ),
+                                ),
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  step.title,
+                                  key: const Key('setup.title'),
+                                  style: t.type.title1.copyWith(
+                                    color: t.colors.labelPrimary,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: t.space.l),
+                              ...body,
+                            ],
+                          ),
+                        ),
+                        if (actionLabel != null)
+                          Padding(
+                            padding: EdgeInsets.only(bottom: t.space.l),
+                            child: PrimaryButton(
+                              key: const Key('setup.action'),
+                              label: actionLabel,
+                              loading: state.busy,
+                              onPressed: state.busy
+                                  ? null
+                                  : step is SetupDone
+                                  ? () => _close(context)
+                                  : () => cubit.submit({
+                                      for (final e in _fields.entries)
+                                        e.key: e.value.text,
+                                    }),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

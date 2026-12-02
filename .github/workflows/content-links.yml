@@ -1,0 +1,17 @@
+name: Content links
+
+# Checks that every source link in the Learn content still resolves.
+# Weekly, not per PR, because it depends on other people's websites.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  links:
+    name: Source links resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 content/tool/check_links.py

@@ -1,0 +1,11 @@
+{
+  "_note": "Native maps as the iOS side of the health plugin 14 sends them for BLOOD_GLUCOSE, shaped after a Libre 3 app export. Times are ms since epoch, 2026-11-30 UTC.",
+  "points": [
+    {"uuid": "8B1E-0001", "value": 104, "date_from": 1796025600000, "date_to": 1796025600000, "source_id": "com.abbott.librelink.us3", "source_name": "Libre 3", "recording_method": 2, "device_model": "Libre 3"},
+    {"uuid": "8B1E-0002", "value": 109, "date_from": 1796025900000, "date_to": 1796025900000, "source_id": "com.abbott.librelink.us3", "source_name": "Libre 3", "recording_method": 2},
+    {"uuid": "8B1E-0003", "value": 121, "date_from": 1796026200000, "date_to": 1796026200000, "source_id": "com.abbott.librelink.us3", "source_name": "Libre 3", "recording_method": 2},
+    {"uuid": "77AA-0001", "value": 121, "date_from": 1796026200000, "date_to": 1796026200000, "source_id": "com.example.otherapp", "source_name": "Other app", "recording_method": 2},
+    {"uuid": "FS-0001", "value": 128, "date_from": 1796026350000, "date_to": 1796026350000, "source_id": "com.apple.Health", "source_name": "Health", "recording_method": 3},
+    {"uuid": "8B1E-0004", "value": 133, "date_from": 1796026500000, "date_to": 1796026500000, "source_id": "com.abbott.librelink.us3", "source_name": "Libre 3", "recording_method": 2}
+  ]
+}

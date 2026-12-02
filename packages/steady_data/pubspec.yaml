@@ -1,0 +1,17 @@
+name: steady_data
+description: "Persistence for Steady: repositories implementing steady_core ports (Drift/SQLite)."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  drift: ^2.35.4
+  sqlite3: ^3.9.2
+  steady_core:
+    path: ../steady_core
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

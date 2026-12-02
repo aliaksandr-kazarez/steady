@@ -1,0 +1,18 @@
+name: source_librelinkup
+description: "LibreLinkUp follower-account glucose source (pure Dart HTTP client)."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  crypto: ^3.0.6
+  http: ^1.6.0
+  meta: ^1.16.0
+  steady_core:
+    path: ../../steady_core
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

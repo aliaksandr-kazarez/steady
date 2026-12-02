@@ -1,0 +1,18 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+.DS_Store
+
+# Golden test failure output
+**/test/**/failures/
+
+# Platform build artefacts (the app's own android/ and ios/ .gitignore files cover the rest)
+coverage/
+
+__pycache__/

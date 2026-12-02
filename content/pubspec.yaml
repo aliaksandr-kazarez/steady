@@ -1,0 +1,16 @@
+name: steady_content
+description: "Steady's Learn content (snacks.json), bundled into the app as package assets."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+# Declared here, not in app/pubspec.yaml: an asset path that leaves the
+# app folder (../content/...) works under `flutter test` but is not packed
+# into the Android or iOS bundle. As package assets the file ships under
+# `packages/steady_content/snacks.json` on every platform.
+flutter:
+  assets:
+    - snacks.json

@@ -1,0 +1,5 @@
+tags:
+  golden:
+    description: Pixel comparisons against files in test/goldens. Linux CI is the source of truth.
+  e2e:
+    description: Headless whole-app flows shared with integration_test/.

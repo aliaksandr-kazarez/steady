@@ -1,0 +1,47 @@
+Created on 30 Nov 2026. 1 / 1
+Steady weekly summary
+Last week, 23 to 29 Nov 2026
+Glucose in mg/dL.
+THE WEEK IN NUMBERS
+Time in range (70 to 180 mg/dL)
+71% the week before
+74%
+Average glucose
+146 mg/dL
+GMI
+An estimate from sensor data, not a lab test.
+6.8%
+PATTERNS
+Time of day
+Over the last 14 days, time in range was lowest between 18:00 and 24:00: 52%, against 74% across the whole
+day.
+HOW THE NUMBERS ARE WORKED OUT
+Time in range
+Each reading stands for the time until the next one, up to 15 min. Longer stretches count as no data. Time in range is the share of that time
+from 70 mg/dL to 180 mg/dL. Below range is under 70 mg/dL, with under 54 mg/dL shown separately. Above range is over 180 mg/dL, with
+over 250 mg/dL shown separately. The limits follow the international consensus on CGM metrics (Battelino et al. 2019). All four limits can be
+changed in Settings, by preset or one by one.
+Average, GMI and variability
+Average glucose is weighted by time. GMI (%) = 3.31 + 0.02392 x average glucose in mg/dL (Bergenstal et al. 2018). It is an estimate from
+sensor data, not a lab test. Variability (CV) is the standard deviation divided by the average. A figure is labelled an early estimate until it
+covers 14 days with sensor data for 70% of the time.
+Rises, lows and nights
+A rise is an increase of at least 30 mg/dL over the lowest reading of the 1 h 30 min before. A low is time under 70 mg/dL lasting 15 min or
+longer. The night runs from 00:00 to 06:00. A rise with no meal logged from 45 min before it started up to its peak gets a prompt to tag one;
+rises that start during the night do not.
+Meal views
+The starting level is the median of the readings in the 30 min before the meal. The view covers the 3 h after it and needs sensor data for 70%
+of that time. The rise is the highest reading minus the starting level. "Back near" means within 10 mg/dL of the starting level, after the peak.
+Steady: a rise under 30 mg/dL. Spike: a rise over 60 mg/dL, or a rise of 30 mg/dL or more that peaks above 180 mg/dL. Small bump:
+everything between.
+Day score
+The day score runs from 0 to 100 and is the sum of three parts: time in range (60% of the score), steadiness (25%), which is 1 minus CV
+divided by 50%, kept between 0 and 1, and the share of logged meals at or under 180 mg/dL 2 h later (15%). On a day without logged meals
+the first two parts make up the whole score in the same proportion. The score is a summary of these three numbers and nothing else; a day
+needs 2 h of sensor readings to get one.
+Patterns
+Patterns compare groups of your own days or meals and are shown only when each group has at least 3 entries. A day counts when it has
+sensor data for 70% of it. Weeks are compared over 7 days each. Time of day uses 6-hour parts from midnight and is shown when one part
+is at least 5 points under the whole day. Meals are matched by title. A meal counts as followed by activity when, within 1 h 30 min of it, there
+was a logged activity or workout of 10 min or longer, or 1000 steps. Patterns describe what happened; they do not show what caused it.
+Steady describes your sensor data. It is not medical advice. Talk with your care team about decisions.

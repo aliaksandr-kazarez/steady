@@ -1,0 +1,79 @@
+import 'package:meta/meta.dart';
+
+import '../units.dart';
+import 'source_id.dart';
+import 'target_range.dart';
+
+/// The person's choices. Secrets never live here; see `SecretStore`.
+@immutable
+final class AppSettings {
+  const AppSettings({
+    this.unit = GlucoseUnit.mgdl,
+    this.targetRange = TargetRange.standard,
+    this.rangePreset = RangePreset.standard,
+    this.activeSource,
+    this.disclaimerAccepted = false,
+    this.onboardingComplete = false,
+    this.chartHintSeen = false,
+  });
+
+  final GlucoseUnit unit;
+  final TargetRange targetRange;
+
+  /// Where [targetRange] came from. For any preset but
+  /// [RangePreset.custom], [targetRange] equals the preset's range.
+  final RangePreset rangePreset;
+
+  /// The published goals for the chosen preset; null for a custom range
+  /// or a preset without goals.
+  RangeGoals? get rangeGoals => rangePreset.goals;
+
+  /// The one glucose source in use, or null before any is connected.
+  final SourceId? activeSource;
+  final bool disclaimerAccepted;
+  final bool onboardingComplete;
+
+  /// Whether the Home chart has been dragged or read once, so the line
+  /// that says how is no longer needed.
+  final bool chartHintSeen;
+
+  AppSettings copyWith({
+    GlucoseUnit? unit,
+    TargetRange? targetRange,
+    RangePreset? rangePreset,
+    SourceId? Function()? activeSource,
+    bool? disclaimerAccepted,
+    bool? onboardingComplete,
+    bool? chartHintSeen,
+  }) => AppSettings(
+    unit: unit ?? this.unit,
+    targetRange: targetRange ?? this.targetRange,
+    rangePreset: rangePreset ?? this.rangePreset,
+    activeSource: activeSource != null ? activeSource() : this.activeSource,
+    disclaimerAccepted: disclaimerAccepted ?? this.disclaimerAccepted,
+    onboardingComplete: onboardingComplete ?? this.onboardingComplete,
+    chartHintSeen: chartHintSeen ?? this.chartHintSeen,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppSettings &&
+      other.unit == unit &&
+      other.targetRange == targetRange &&
+      other.rangePreset == rangePreset &&
+      other.activeSource == activeSource &&
+      other.disclaimerAccepted == disclaimerAccepted &&
+      other.onboardingComplete == onboardingComplete &&
+      other.chartHintSeen == chartHintSeen;
+
+  @override
+  int get hashCode => Object.hash(
+    unit,
+    targetRange,
+    rangePreset,
+    activeSource,
+    disclaimerAccepted,
+    onboardingComplete,
+    chartHintSeen,
+  );
+}

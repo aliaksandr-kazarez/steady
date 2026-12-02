@@ -1,0 +1,138 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:steady_core/steady_core.dart';
+import 'package:steady_features/steady_features.dart';
+
+import '../../integration_test/flows/e2e_dependencies.dart';
+import '../helpers/fakes.dart';
+import '../helpers/pump_app.dart';
+
+final class FailingSharer implements ReportSharer {
+  @override
+  Future<void> share(
+    List<int> bytes, {
+    required String fileName,
+    required String subject,
+  }) => Future.error(StateError('no share sheet'));
+}
+
+void main() {
+  Future<void> openInsights(
+    WidgetTester tester, {
+    AppSettings settings = onboarded,
+    ReportSharer? sharer,
+  }) async {
+    await usePhoneSurface(tester);
+    await tester.pumpSteadyApp(
+      dependencies: fakeDependencies(settings: settings, sharer: sharer),
+    );
+    await tester.tap(find.text('Insights'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows the 14-day figures from the sample data', (tester) async {
+    await openInsights(tester);
+    expect(find.text('in range 70 to 180 mg/dL'), findsOneWidget);
+    expect(find.text('AVERAGE'), findsOneWidget);
+    expect(find.text('GMI'), findsOneWidget);
+    expect(find.text('VARIABILITY'), findsOneWidget);
+    expect(find.text('SENSOR DATA'), findsOneWidget);
+    expect(find.byKey(const Key('insights.early')), findsNothing);
+    expect(find.byKey(const Key('insights.agp')), findsOneWidget);
+    await tester.unmountApp();
+  });
+
+  testWidgets('7 days shows the early-estimate label', (tester) async {
+    await openInsights(tester);
+    await tester.tap(find.text('7D'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('insights.early')), findsOneWidget);
+    expect(find.textContaining('Early estimate'), findsOneWidget);
+    await tester.unmountApp();
+  });
+
+  testWidgets('every number opens its "What is this?" sheet', (tester) async {
+    await openInsights(tester);
+    for (final (key, title) in [
+      ('insights.tir', 'Time in range'),
+      ('insights.metric.average', 'Average glucose'),
+      ('insights.metric.gmi', 'GMI'),
+      ('insights.metric.variability', 'Variability (CV)'),
+      ('insights.metric.wear', 'Sensor data'),
+    ]) {
+      await tester.tapKey(key);
+      final sheet = find.byKey(const Key('insights.info'));
+      expect(sheet, findsOneWidget, reason: key);
+      expect(
+        find.descendant(of: sheet, matching: find.text(title)),
+        findsOneWidget,
+        reason: key,
+      );
+      await tester.tapKey('insights.info.done');
+      expect(sheet, findsNothing);
+    }
+    await tester.unmountApp();
+  });
+
+  testWidgets('without readings it says so', (tester) async {
+    await openInsights(
+      tester,
+      settings: const AppSettings(
+        disclaimerAccepted: true,
+        onboardingComplete: true,
+      ),
+    );
+    expect(find.byKey(const Key('insights.empty')), findsOneWidget);
+    expect(
+      find.text('No sensor readings in the last 14 days.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('insights.weekly')), findsOneWidget);
+    await tester.unmountApp();
+  });
+
+  testWidgets('pattern rows and overnight come from the data', (tester) async {
+    await openInsights(tester);
+    final overnight = find.byKey(const Key('insights.overnight'));
+    await tester.ensureVisible(overnight);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('From 12:00 AM to 6:00 AM, over 14 nights'),
+      findsOneWidget,
+    );
+    await tester.unmountApp();
+  });
+
+  group('weekly summary', () {
+    testWidgets('pager stops at this week', (tester) async {
+      await openInsights(tester);
+      await tester.tapKey('insights.weekly');
+      expect(find.text('Last week'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Next week'));
+      await tester.pumpAndSettle();
+      expect(find.text('This week'), findsOneWidget);
+      // Disabled now: tapping again stays on this week.
+      await tester.tap(find.bySemanticsLabel('Next week'));
+      await tester.pumpAndSettle();
+      expect(find.text('This week'), findsOneWidget);
+      await tester.unmountApp();
+    });
+
+    testWidgets('share hands a PDF to the sheet', (tester) async {
+      final sharer = RecordingSharer();
+      await openInsights(tester, sharer: sharer);
+      await tester.tapKey('insights.weekly');
+      await tester.tapKey('weekly.share');
+      expect(sharer.shared.single.fileName, 'steady-week-2026-11-23.pdf');
+      await tester.unmountApp();
+    });
+
+    testWidgets('a failed share shows a banner', (tester) async {
+      await openInsights(tester, sharer: FailingSharer());
+      await tester.tapKey('insights.weekly');
+      await tester.tapKey('weekly.share');
+      expect(find.text('The PDF could not be shared.'), findsOneWidget);
+      await tester.unmountApp();
+    });
+  });
+}

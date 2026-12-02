@@ -1,0 +1,115 @@
+import 'package:source_demo/source_demo.dart';
+import 'package:steady/app/content.dart';
+import 'package:steady/app/dependencies.dart';
+import 'package:steady_core/steady_core.dart';
+import 'package:steady_core/testing.dart';
+import 'package:steady_features/steady_features.dart';
+
+/// A fixed moment every flow runs at.
+final e2eNow = DateTime(2026, 11, 30, 9, 41);
+
+/// Dependencies for end-to-end runs: the real app wiring, but with the
+/// demo glucose source, in-memory stores and a fixed clock so flows are
+/// deterministic and need no network, Health permissions or sensor.
+///
+/// [settings] is where the run starts: a fresh install by default. Pass a
+/// [clock] to move time forward during a flow.
+AppDependencies e2eDependencies({
+  DateTime? now,
+  AppSettings settings = const AppSettings(),
+  List<SourceOption> extraSources = const [],
+  ReportSharer? sharer,
+  FakeClock? clock,
+  List<LogEntry> logs = const [],
+  ContentRepository? content,
+  ReadProgressStore? reads,
+  UrlOpener? openUrl,
+  WorkoutSource? workouts,
+  WorkoutImportStore? workoutImport,
+  SleepSource? sleep,
+  StepsSource? steps,
+  Uri? healthAccessUrl,
+  LicenseLoader? licenses,
+  GlancePublisher? glance,
+}) {
+  final fake = clock ?? FakeClock(now ?? e2eNow);
+  final demo = DemoGlucoseSource(
+    clock: fake.call,
+    // Local meal times, so every flow sees the same day in any time zone.
+    utcOffset: fake.now.timeZoneOffset,
+    connected: settings.activeSource == SourceId.demo,
+    // Flows drive time explicitly; keep the live timer out of the way.
+    liveInterval: const Duration(days: 1),
+  );
+  return AppDependencies(
+    clock: fake.call,
+    catalog: SourceCatalog([
+      SourceOption(
+        source: demo,
+        name: 'Sample data',
+        description: 'A simulated curve to explore the app without a sensor.',
+        tag: 'Demo',
+      ),
+      ...extraSources,
+    ]),
+    settings: InMemorySettingsStore(settings),
+    readings: InMemoryGlucoseRepository(),
+    logs: InMemoryLogRepository(entries: logs),
+    activity: InMemoryActivityRepository(),
+    syncState: InMemorySyncStateStore(),
+    syncEvery: null,
+    content: content,
+    reads: reads,
+    openUrl: openUrl,
+    workouts: workouts,
+    workoutImport: workoutImport,
+    sleep: sleep,
+    steps: steps,
+    healthAccessUrl: healthAccessUrl,
+    licenses: licenses ?? () async => sampleLicenseNotices,
+    reportSharer: sharer ?? RecordingSharer(),
+    uiTick: null,
+    glance: glance ?? const NoopGlancePublisher(),
+  );
+}
+
+const _mit =
+    'Copyright (c) 2018 The Authors\n\nPermission is hereby granted, free of '
+    'charge, to any person obtaining a copy of this software, to deal in the '
+    'Software without restriction.';
+const _bsd3 =
+    'Copyright 2014 The Flutter Authors. All rights reserved.\n\n'
+    'Redistribution and use in source and binary forms, with or without '
+    'modification, are permitted provided that the following conditions are '
+    'met: Neither the name of Google Inc. nor the names of its contributors '
+    'may be used to endorse or promote products derived from this software.';
+const _apache = 'Apache License\nVersion 2.0, January 2004';
+
+/// A small fixed set of license notices, so flows and goldens do not
+/// change when a dependency does. The device run also checks the real
+/// registry (`integration_test/app_test.dart`).
+const sampleLicenseNotices = <LicenseNotice>[
+  (packages: ['flutter', 'engine', 'skia'], text: _bsd3),
+  (packages: ['bloc', 'flutter_bloc'], text: _mit),
+  (packages: ['go_router'], text: _bsd3),
+  (packages: ['abseil-cpp'], text: _apache),
+  (
+    packages: ['sqlite3'],
+    text:
+        'The author disclaims copyright to this '
+        'source code. In place of a legal notice, here is a blessing: May you '
+        'do good and not evil. This code is in the public domain.',
+  ),
+];
+
+/// Stands in for the share sheet: keeps what was shared.
+final class RecordingSharer implements ReportSharer {
+  final shared = <({List<int> bytes, String fileName, String subject})>[];
+
+  @override
+  Future<void> share(
+    List<int> bytes, {
+    required String fileName,
+    required String subject,
+  }) async => shared.add((bytes: bytes, fileName: fileName, subject: subject));
+}

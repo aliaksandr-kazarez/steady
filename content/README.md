@@ -1,0 +1,38 @@
+# Learn content
+
+`snacks.json` holds the short reads ("snacks") the app offers in context and
+lists in Settings > Library: 30 to 40
+plain-language notes, about 35 to 90 words each, with a one-line takeaway, a
+topic, the situations they suit (`triggers`) and the sources they are based on.
+`LICENSES.md` lists those sources and the rules for using them.
+
+## Shape
+
+- `sources`: id to `{name, title, url}`. Only https `.gov` links.
+- `snacks[]`: `id`, `title`, `topic`, `body` (paragraphs split by a blank line),
+  `takeaway`, `triggers`, `sourceIds`.
+- `topic`: basics, cgm, food, movement, sleep, stress, highs, lows, appointments.
+- `triggers`: when a read suits the moment: `after_meal_spike`,
+  `post_walk`, `overnight_high`, `overnight_low`, `high_variability`,
+  `high_time_in_range`, `low_reading`, `weekly_summary`, `no_data`, `first_week`.
+  The app fires them from the data (`ReadTrigger` in `steady_features`) and
+  offers a read whose trigger fired; with no match it offers the next unread
+  one. A read that was opened is not offered again.
+
+## Rules for writing
+
+Plain, calm words. No advice to dose or change treatment, no diagnosis, no
+food morality ("bad", "cheat"). Defer to the person's care team. The forbidden
+word list lives in `tool/validate_snacks.py`.
+
+## Checks
+
+```
+python3 content/tool/validate_snacks.py          # schema, word counts, forbidden words (every PR in CI)
+python3 -m unittest discover -s content/tool     # validator tests
+python3 content/tool/check_links.py              # needs network; weekly in CI (content-links.yml)
+```
+
+The Dart `ContentRepository`, daily and contextual selection, and the Learn
+screen come with the rest of P12 once the contracts (P1) and app shell (P8)
+have merged.

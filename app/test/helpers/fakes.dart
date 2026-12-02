@@ -1,0 +1,50 @@
+import 'package:steady/app/content.dart';
+import 'package:steady/app/dependencies.dart';
+import 'package:steady_core/steady_core.dart';
+import 'package:steady_features/steady_features.dart';
+
+import '../../integration_test/flows/e2e_dependencies.dart';
+
+/// A fixed moment used across widget and golden tests.
+final testNow = e2eNow;
+
+/// Test dependencies: the demo source, in-memory stores and a fixed clock,
+/// starting from [settings].
+AppDependencies fakeDependencies({
+  AppSettings settings = const AppSettings(),
+  DateTime? now,
+  List<SourceOption> extraSources = const [],
+  ReportSharer? sharer,
+  List<LogEntry> logs = const [],
+  ContentRepository? content,
+  ReadProgressStore? reads,
+  UrlOpener? openUrl,
+  WorkoutSource? workouts,
+  WorkoutImportStore? workoutImport,
+  SleepSource? sleep,
+  StepsSource? steps,
+  Uri? healthAccessUrl,
+  LicenseLoader? licenses,
+}) => e2eDependencies(
+  settings: settings,
+  now: now,
+  extraSources: extraSources,
+  sharer: sharer,
+  logs: logs,
+  content: content,
+  reads: reads,
+  openUrl: openUrl,
+  workouts: workouts,
+  workoutImport: workoutImport,
+  sleep: sleep,
+  steps: steps,
+  healthAccessUrl: healthAccessUrl,
+  licenses: licenses,
+);
+
+/// Settings of someone past onboarding with sample data connected.
+const onboarded = AppSettings(
+  activeSource: SourceId.demo,
+  disclaimerAccepted: true,
+  onboardingComplete: true,
+);

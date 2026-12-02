@@ -1,0 +1,23 @@
+name: steady_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+# Dart pub workspace: one lockfile, one `flutter pub get` for every package.
+workspace:
+  - app
+  - content
+  - packages/steady_core
+  - packages/steady_features
+  - packages/steady_data
+  - packages/steady_ui
+  - packages/steady_ui/example
+  - packages/sources/source_demo
+  - packages/sources/source_health
+  - packages/sources/source_librelinkup
+  - packages/sources/source_libre3_ble
+  - tools/import_lint
+
+dev_dependencies:
+  lints: ^6.0.0

@@ -1,0 +1,106 @@
+name: Widgets
+
+# Checks the native widget code before it reaches main: renders every iOS
+# widget size from the sample snapshots (artifact "widget-previews"),
+# builds the whole iOS app without signing, and builds the Android app, so
+# a broken Xcode project, Swift or Kotlin error shows up on the PR instead
+# of in the main-branch builds.
+on:
+  pull_request:
+    paths:
+      - 'app/ios/**'
+      - 'app/android/**'
+      - 'packages/steady_features/test/glance/fixtures/**'
+      - '.github/workflows/widgets.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: widgets-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.1
+
+jobs:
+  previews:
+    name: Render widget previews
+    runs-on: macos-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render
+        run: |
+          swiftc -parse-as-library -O -o "$RUNNER_TEMP/render" \
+            app/ios/SteadyWidgets/GlanceModel.swift \
+            app/ios/SteadyWidgets/SharedGlanceStore.swift \
+            app/ios/SteadyWidgets/GlanceViews.swift \
+            app/ios/SteadyWidgets/Preview/render.swift
+          "$RUNNER_TEMP/render" packages/steady_features/test/glance/fixtures widget-previews
+      - uses: actions/upload-artifact@v4
+        with:
+          name: widget-previews
+          path: widget-previews/
+      # Also as one commit on the branch "widget-previews" (replaced each
+      # run), so a reviewer without artifact access can fetch them with git.
+      - name: Push previews to the widget-previews branch
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          cd widget-previews
+          git init -q -b widget-previews
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Widget previews for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" widget-previews
+
+  build:
+    name: Build the iOS app with its widgets
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build unsigned
+        working-directory: app
+        run: |
+          flutter build ipa --release --no-codesign --build-name=26.11.1 --build-number=2612020000
+          app=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app
+          appex="$app/PlugIns/SteadyWidgets.appex"
+          [ -d "$appex" ] || { echo "::error::SteadyWidgets.appex is not inside Runner.app"; exit 1; }
+          for key in CFBundleVersion CFBundleShortVersionString; do
+            a=$(/usr/libexec/PlistBuddy -c "Print :$key" "$app/Info.plist")
+            w=$(/usr/libexec/PlistBuddy -c "Print :$key" "$appex/Info.plist")
+            [ "$a" = "$w" ] || { echo "::error::$key: app $a, widget $w"; exit 1; }
+          done
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$appex/Info.plist"
+          ls -la "$appex"
+
+  android:
+    name: Build the Android app with its widget
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build debug APK
+        working-directory: app
+        run: flutter build apk --debug

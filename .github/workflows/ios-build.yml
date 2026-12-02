@@ -1,0 +1,102 @@
+name: iOS build for TestFlight
+
+# Builds an UNSIGNED iOS app on every push to main (and by hand) and
+# publishes it as a pre-release "ios-build-<build number>". This repo holds no
+# signing secrets, so the build is not signed here (README, CI/CD).
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/content-links.yml'
+      - '.github/workflows/pages.yml'
+      - 'site/**'
+  workflow_dispatch:
+
+# Only the newest main build matters; a newer push replaces a queued one.
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.1
+  KEEP_BUILDS: 5
+
+jobs:
+  build:
+    name: Build unsigned iOS app
+    # Apple requires the iOS 27 SDK (Xcode 27) for uploads from April 2027;
+    # macos-latest only has Xcode 26. The xcode-27 image is GA.
+    runs-on: xcode-27
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build unsigned .ipa
+        id: build
+        working-directory: app
+        run: |
+          # Build number is the UTC time yymmddHHMM,
+          # an integer that always grows. Version is CalVer from pubspec.
+          number=$(date -u +%y%m%d%H%M)
+          [[ "$number" =~ ^[0-9]{10}$ ]] || { echo "::error::bad build number $number"; exit 1; }
+          version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+          [[ "$version" =~ ^[1-9][0-9]*\.[1-9][0-9]*\.(0|[1-9][0-9]*)$ ]] || { echo "::error::pubspec version '$version' is not CalVer YY.M.N"; exit 1; }
+          flutter build ipa --release --no-codesign \
+            --build-name="$version" --build-number="$number" \
+            --dart-define=STEADY_VERSION="$version ($number)"
+          plist=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/Info.plist
+          got_build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")
+          got_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")
+          compliance=$(/usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$plist" 2>/dev/null || true)
+          [ "$got_build" = "$number" ] || { echo "::error::CFBundleVersion is $got_build, expected $number"; exit 1; }
+          [ "$got_version" = "$version" ] || { echo "::error::CFBundleShortVersionString is $got_version, expected $version"; exit 1; }
+          [ "$compliance" = "false" ] || { echo "::error::ITSAppUsesNonExemptEncryption must be false"; exit 1; }
+          # The widget extension rides inside the app with the same version.
+          appex=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/PlugIns/SteadyWidgets.appex
+          [ -d "$appex" ] || { echo "::error::SteadyWidgets.appex is missing from Runner.app"; exit 1; }
+          [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$appex/Info.plist")" = "$number" ] || { echo "::error::widget CFBundleVersion differs from $number"; exit 1; }
+          sdk=$(/usr/libexec/PlistBuddy -c 'Print :DTSDKName' "$plist")
+          sdk_major=$(echo "$sdk" | sed -n 's/^iphoneos\([0-9]*\).*/\1/p')
+          echo "Built with $sdk ($(xcodebuild -version | head -1))"
+          [ "${sdk_major:-0}" -ge 27 ] || { echo "::error::built with $sdk; App Store Connect needs the iOS 27 SDK or later"; exit 1; }
+          mkdir -p ../dist/Payload
+          cp -R build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app ../dist/Payload/
+          (cd ../dist && zip -qry steady-unsigned.ipa Payload && rm -rf Payload)
+          cd ../dist
+          shasum -a 256 steady-unsigned.ipa > SHA256SUMS
+          cat > build-info.json <<JSON
+          {"version":"$version","build":"$number","commit":"${{ github.sha }}","flutter":"${{ env.FLUTTER_VERSION }}"}
+          JSON
+          echo "tag=ios-build-$number" >> "$GITHUB_OUTPUT"
+          echo "title=iOS build $version ($number)" >> "$GITHUB_OUTPUT"
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.build.outputs.tag }}
+          TITLE: ${{ steps.build.outputs.title }}
+        run: |
+          gh release create "$TAG" dist/* -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --title "$TITLE" \
+            --notes "Unsigned iOS build of ${GITHUB_SHA}."
+      - name: Remove older iOS builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '[.[] | select(.tag_name | startswith("ios-build-"))] | sort_by(.created_at) | reverse | .[env.KEEP_BUILDS|tonumber:] | .[].tag_name' \
+          | while read -r old; do
+              gh release delete "$old" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag
+            done

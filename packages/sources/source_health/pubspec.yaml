@@ -1,0 +1,22 @@
+name: source_health
+description: "Apple Health (HealthKit) and Health Connect glucose source."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  health: ^14.0.0
+  meta: ^1.16.0
+  steady_core:
+    path: ../../steady_core
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  test: any

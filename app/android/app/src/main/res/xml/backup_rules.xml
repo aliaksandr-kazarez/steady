@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and lower: keep the glucose database and the secure
+     storage (LibreLinkUp sign-in) out of backups. -->
+<full-backup-content>
+    <exclude domain="file" path="db/" />
+    <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+</full-backup-content>
