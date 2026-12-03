@@ -234,7 +234,7 @@ class AppDependencies {
   /// The Learn reads: bundled, or newer signed ones from the site.
   final ContentRepository content;
 
-  /// Fetches newer Learn reads when the person allows it; null in demo
+  /// Fetches newer Learn reads and saves them; null in demo
   /// mode and tests, which never touch the network.
   final ContentUpdater? contentUpdater;
 
@@ -467,13 +467,12 @@ class AppDependencies {
     }
   }
 
-  /// Checks the site for newer Learn reads when the person allows it (at
+  /// Checks the site for newer Learn reads and saves them (at
   /// most once a day); what happened goes to the log.
   Future<void> updateContent() async {
     final updater = contentUpdater;
     if (updater == null) return;
     try {
-      if (!(await settings.read()).onlineReads) return;
       final r = await updater.run();
       if (r.outcome == ContentUpdateOutcome.tooSoon) return;
       log.add('reads', 'update: $r');

@@ -44,8 +44,8 @@ python3 content/tool/check_links.py              # needs network; weekly in CI (
 The project's site publishes this file and `snacks.json.sig` (an Ed25519
 signature by the maintainers) at
 `https://steady-hq.github.io/steady/content/v1/`. The app checks there at
-most once a day (Settings > Get new reads online, on by default; the
-request carries nothing about the person) and uses newer reads only when
+most once a day (the request carries nothing about the person), saves
+what it gets, and uses newer reads only when
 the signature matches a key in `contentSigners`
 (`packages/steady_data/lib/src/remote_content.dart`), `contentVersion` is
 higher, and the same safety rules pass in the app (`rules.json`, shared

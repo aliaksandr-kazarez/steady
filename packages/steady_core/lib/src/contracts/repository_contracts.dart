@@ -404,7 +404,6 @@ void settingsStoreContract({
       disclaimerAccepted: true,
       onboardingComplete: true,
       liveActivity: true,
-      onlineReads: false,
     );
 
     test('reads defaults before anything is written', () async {

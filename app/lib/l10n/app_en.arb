@@ -80,8 +80,6 @@
   "settingsLearnHeader": "Reads",
   "snackAllReads": "All reads",
   "settingsLibraryFooter": "Short reads about glucose. Steady also offers one where it fits what your day shows.",
-  "settingsOnlineReads": "Get new reads online",
-  "settingsOnlineReadsFooter": "Short reads about glucose. Steady also offers one where it fits what your day shows. Once a day it checks its website for new reads. The check sends nothing about you or your data.",
   "settingsHelpHeader": "Help",
   "settingsDiagnostics": "Diagnostics",
   "settingsPrivacy": "Privacy policy",

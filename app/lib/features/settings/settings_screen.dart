@@ -67,9 +67,7 @@ class SettingsScreen extends StatelessWidget {
             SizedBox(height: t.space.xxl),
             GroupedSection(
               header: l.settingsLearnHeader,
-              footer: settings.settings.onlineReads
-                  ? l.settingsOnlineReadsFooter
-                  : l.settingsLibraryFooter,
+              footer: l.settingsLibraryFooter,
               children: [
                 BlocBuilder<LibraryCubit, LibraryState>(
                   builder: (context, library) => GroupedRow(
@@ -87,17 +85,6 @@ class SettingsScreen extends StatelessWidget {
                       ],
                     ),
                     onTap: () => context.push(Routes.library),
-                  ),
-                ),
-                GroupedRow(
-                  title: l.settingsOnlineReads,
-                  trailing: Semantics(
-                    label: l.settingsOnlineReads,
-                    child: CupertinoSwitch(
-                      key: const Key('settings.onlineReads'),
-                      value: settings.settings.onlineReads,
-                      onChanged: settings.loaded ? cubit.setOnlineReads : null,
-                    ),
                   ),
                 ),
               ],

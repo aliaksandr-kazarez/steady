@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:cryptography/dart.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -155,8 +154,8 @@ Future<void> aboutSteadyInLibrary(WidgetTester tester) async {
 }
 
 /// New reads from the site: on start the app fetches newer signed reads,
-/// and the Library shows them. Turning "Get new reads online" off in
-/// Settings stops the checks.
+/// and the Library shows them. Later checks fetch only the signature
+/// while it is unchanged.
 Future<void> newReadsFromTheSite(WidgetTester tester) async {
   final signer = await DartEd25519().newKeyPairFromSeed(List.filled(32, 3));
   final signerHex = (await signer.extractPublicKey()).bytes
@@ -208,14 +207,11 @@ Future<void> newReadsFromTheSite(WidgetTester tester) async {
   expect(row, findsOneWidget);
   await tapKey(tester, 'page.back');
 
-  // Off: a day later, nothing is asked any more.
-  final online = find.byKey(const Key('settings.onlineReads'));
-  await reveal(tester, online);
-  expect(tester.widget<CupertinoSwitch>(online).value, isTrue);
-  await tapKey(tester, 'settings.onlineReads');
-  expect((await deps.settings.read()).onlineReads, isFalse);
+  // A day later it checks again, and an unchanged signature is all it
+  // fetches.
   clock.advance(const Duration(days: 2));
   await deps.updateContent();
-  expect(asked, hasLength(2));
+  expect(asked, hasLength(3));
+  expect(asked.last.path, endsWith('.sig'));
   await endApp(tester);
 }
