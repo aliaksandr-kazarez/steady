@@ -634,12 +634,12 @@ Future<LibreLinkUpSource> _libreLinkUpSource(
   return source;
 }
 
-/// Whether new setups can pick LibreLinkUp. On by default;
-/// `--dart-define=STEADY_LIBRELINKUP=false` hides it again (a phone
-/// already connected to it keeps it).
+/// Whether new setups can pick LibreLinkUp. Off by default until it has
+/// been tried with a real sensor; `--dart-define=STEADY_LIBRELINKUP=true`
+/// offers it (a phone already connected to it keeps it either way).
 const offerLibreLinkUp = bool.fromEnvironment(
   'STEADY_LIBRELINKUP',
-  defaultValue: true,
+  defaultValue: false,
 );
 
 /// How LibreLinkUp is offered in the source list.
