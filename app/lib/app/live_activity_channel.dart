@@ -11,7 +11,7 @@ import 'glance_channel.dart';
 ///
 /// - `liveSupport()` answers `unsupported`, `turnedOff` or `available`;
 /// - `liveShow(json)` updates the running view with the snapshot, or
-///   starts one;
+///   starts one, and answers what it did;
 /// - `liveEnd()` ends it.
 ///
 /// Every `publish` on the same channel also updates a running view, so
@@ -37,8 +37,8 @@ final class ChannelLiveActivityHost implements LiveActivityHost {
   }
 
   @override
-  Future<void> show(GlanceSnapshot snapshot) =>
-      channel.invokeMethod<void>('liveShow', jsonEncode(snapshot.toJson()));
+  Future<String?> show(GlanceSnapshot snapshot) =>
+      channel.invokeMethod<String>('liveShow', jsonEncode(snapshot.toJson()));
 
   @override
   Future<void> end() => channel.invokeMethod<void>('liveEnd');

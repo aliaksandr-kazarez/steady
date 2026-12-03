@@ -86,8 +86,7 @@ import WidgetKit
       case ("liveShow", let json as String):
         Task { @MainActor in
           do {
-            try await LiveGlanceActivity.show(json)
-            result(nil)
+            result(try await LiveGlanceActivity.show(json))
           } catch {
             result(FlutterError(code: "live_show", message: "\(error)", details: nil))
           }
