@@ -45,6 +45,8 @@ jobs:
         run: flutter analyze
       - name: Import boundaries
         run: dart run import_lint
+      - name: Shipped package list (open-source page)
+        run: dart run shipped_packages --check
       - name: Learn content (schema, word counts, forbidden words)
         run: |
           python3 content/tool/validate_snacks.py
