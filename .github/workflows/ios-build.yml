@@ -11,9 +11,17 @@ name: iOS build for TestFlight
 # compare part by part, so taking the minute before keeps every later main
 # build above it, even one built in the same minute (2612030015 >
 # 2612030014.61). Pull requests from forks are never built.
+#
+# Builds of main and of pull requests are test builds (STEADY_PROFILE=test:
+# new features on, Settings > Feature flags). A pushed tag store-<version>
+# makes a store build instead, the only kind sent to App Review: store
+# defaults, no Feature flags screen, and the iOS setup of every feature it
+# leaves out removed (tools/build_flags, app/feature_flags.json).
+# build-info.json records the profile.
 on:
   push:
     branches: [main]
+    tags: ['store-*']
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
@@ -31,7 +39,7 @@ on:
 # Only the newest build of main, or of a pull request, matters; a newer push
 # replaces a queued one.
 concurrency:
-  group: ios-build-${{ github.event.pull_request.number || 'main' }}
+  group: ios-build-${{ github.event.pull_request.number || (startsWith(github.ref, 'refs/tags/store-') && 'store') || 'main' }}
   cancel-in-progress: true
 
 env:
@@ -57,6 +65,7 @@ jobs:
       SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       HEAD_REF: ${{ github.head_ref }}
       PR: ${{ github.event.pull_request.number }}
+      PROFILE: ${{ startsWith(github.ref, 'refs/tags/store-') && 'store' || 'test' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,6 +79,11 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Leave out what this profile doesn't build
+        run: |
+          mkdir -p dist
+          python3 tools/build_flags/build_flags.py strip --profile "$PROFILE" > dist/flags.json
+          cat dist/flags.json
       - name: Build unsigned .ipa
         id: build
         working-directory: app
@@ -86,9 +100,12 @@ jobs:
           fi
           version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
           [[ "$version" =~ ^[1-9][0-9]*\.[1-9][0-9]*\.(0|[1-9][0-9]*)$ ]] || { echo "::error::pubspec version '$version' is not CalVer YY.M.N"; exit 1; }
+          # One --dart-define per line, no spaces (macOS bash 3 has no mapfile).
+          flags=($(python3 ../tools/build_flags/build_flags.py defines --profile "$PROFILE" --root ..))
+          echo "Profile $PROFILE: ${flags[*]}"
           flutter build ipa --release --no-codesign \
             --build-name="$version" --build-number="$number" \
-            --dart-define=STEADY_VERSION="$version ($number)"
+            --dart-define=STEADY_VERSION="$version ($number)" "${flags[@]}"
           plist=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/Info.plist
           got_build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")
           got_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")
@@ -96,6 +113,8 @@ jobs:
           [ "$got_build" = "$number" ] || { echo "::error::CFBundleVersion is $got_build, expected $number"; exit 1; }
           [ "$got_version" = "$version" ] || { echo "::error::CFBundleShortVersionString is $got_version, expected $version"; exit 1; }
           [ "$compliance" = "false" ] || { echo "::error::ITSAppUsesNonExemptEncryption must be false"; exit 1; }
+          python3 ../tools/build_flags/build_flags.py verify --profile "$PROFILE" --root .. \
+            build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app
           # The widget extension rides inside the app with the same version.
           appex=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app/PlugIns/SteadyWidgets.appex
           [ -d "$appex" ] || { echo "::error::SteadyWidgets.appex is missing from Runner.app"; exit 1; }
@@ -104,17 +123,23 @@ jobs:
           sdk_major=$(echo "$sdk" | sed -n 's/^iphoneos\([0-9]*\).*/\1/p')
           echo "Built with $sdk ($(xcodebuild -version | head -1))"
           [ "${sdk_major:-0}" -ge 27 ] || { echo "::error::built with $sdk; App Store Connect needs the iOS 27 SDK or later"; exit 1; }
+          if [ "$PROFILE" = store ] && [ "$kind" = branch ]; then echo "::error::a branch build can't be a store build"; exit 1; fi
           mkdir -p ../dist/Payload
           cp -R build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app ../dist/Payload/
           (cd ../dist && zip -qry steady-unsigned.ipa Payload && rm -rf Payload)
           cd ../dist
           shasum -a 256 steady-unsigned.ipa > SHA256SUMS
+          stripped=$(jq -c .stripped flags.json)
+          rm flags.json
           cat > build-info.json <<JSON
-          {"version":"$version","build":"$number","commit":"$SHA","kind":"$kind","branch":"$HEAD_REF","flutter":"${{ env.FLUTTER_VERSION }}"}
+          {"version":"$version","build":"$number","commit":"$SHA","kind":"$kind","branch":"$HEAD_REF","flutter":"${{ env.FLUTTER_VERSION }}","profile":"$PROFILE","stripped":$stripped}
           JSON
+          jq -e . build-info.json
           echo "tag=ios-build-$number" >> "$GITHUB_OUTPUT"
           if [ "$kind" = branch ]; then
             echo "title=iOS branch build $version ($number) of $HEAD_REF" >> "$GITHUB_OUTPUT"
+          elif [ "$PROFILE" = store ]; then
+            echo "title=iOS store build $version ($number)" >> "$GITHUB_OUTPUT"
           else
             echo "title=iOS build $version ($number)" >> "$GITHUB_OUTPUT"
           fi

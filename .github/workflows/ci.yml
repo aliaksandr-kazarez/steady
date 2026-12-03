@@ -55,6 +55,8 @@ jobs:
         run: |
           python3 tools/ios_release/check_ios_release.py
           python3 -m unittest discover -s tools/ios_release
+      - name: Build-time feature flags
+        run: python3 -m unittest discover -s tools/build_flags
       - name: Unit, widget, golden and headless e2e tests
         run: scripts/test.sh
       - name: Upload golden failures
