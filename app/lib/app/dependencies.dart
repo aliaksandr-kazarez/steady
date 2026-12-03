@@ -286,7 +286,7 @@ class AppDependencies {
   final Duration? uiTick;
   final Future<void> Function()? onDispose;
 
-  /// Opens the share sheet for a weekly summary PDF.
+  /// Opens the share sheet for a glucose report PDF.
   final ReportSharer reportSharer;
 
   /// Where the app opens instead of its usual first screen: the first

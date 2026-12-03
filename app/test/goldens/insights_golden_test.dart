@@ -128,4 +128,43 @@ void main() {
     await shot(tester, 'weekly_light');
     await tester.unmountApp();
   });
+
+  Future<void> openReport(WidgetTester tester) async {
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('insights.report')),
+      300,
+      scrollable: find
+          .ancestor(
+            of: find.byKey(const Key('insights.period')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tapKey('insights.report');
+  }
+
+  for (final (name, b) in [
+    ('report_dark', Brightness.dark),
+    ('report_light', Brightness.light),
+  ]) {
+    testWidgets('share report, $name', (tester) async {
+      await open(tester, brightness: b);
+      await openReport(tester);
+      await shot(tester, name);
+      await tester.unmountApp();
+    });
+  }
+
+  testWidgets('share report, no data', (tester) async {
+    await open(
+      tester,
+      settings: const AppSettings(
+        disclaimerAccepted: true,
+        onboardingComplete: true,
+      ),
+    );
+    await openReport(tester);
+    await shot(tester, 'report_empty');
+    await tester.unmountApp();
+  });
 }

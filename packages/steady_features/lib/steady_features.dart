@@ -26,6 +26,8 @@ export 'src/log/log_copy.dart';
 export 'src/log/log_editor_cubit.dart';
 export 'src/log/recent_meals.dart';
 export 'src/onboarding/onboarding_cubit.dart';
+export 'src/report/clinic_report.dart';
+export 'src/report/report_cubit.dart';
 export 'src/settings/open_source.dart';
 export 'src/settings/settings_cubit.dart';
 export 'src/settings/workout_import_cubit.dart';

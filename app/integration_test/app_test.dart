@@ -60,6 +60,7 @@ void main() {
   testWidgets('connect the demo source', connectDemoSource);
   testWidgets('choose a target range', chooseTargetRange);
   testWidgets('browse insights and share a week', browseInsightsAndShareWeek);
+  testWidgets('share a glucose report', shareGlucoseReport);
   testWidgets('read in context and in the Library', readInContextAndLibrary);
   testWidgets('see the live value and scrub the day', seeLiveValueAndScrubDay);
   testWidgets('log a meal from Home', logMealFromHome);

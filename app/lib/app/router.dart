@@ -8,7 +8,6 @@ import 'package:steady_features/steady_features.dart';
 
 import '../features/diagnostics/diagnostics_screen.dart';
 import '../features/insights/insights_tab.dart';
-import '../features/insights/weekly_pdf.dart';
 import '../features/insights/weekly_summary_screen.dart';
 import '../features/learn/about_screens.dart';
 import '../features/learn/library_screen.dart';
@@ -16,6 +15,7 @@ import '../features/learn/snack_screen.dart';
 import '../features/log/log_sheet.dart';
 import '../features/log/sheet_page.dart';
 import '../features/onboarding/onboarding_screen.dart';
+import '../features/report/report_screen.dart';
 import '../features/settings/open_source_screen.dart';
 import '../features/settings/range_about_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -25,6 +25,7 @@ import '../features/sources/setup_screen.dart';
 import '../features/sources/sources_screen.dart';
 import '../features/today/today_tab.dart';
 import 'dependencies.dart';
+import 'report_renderer.dart';
 import 'routes.dart';
 
 /// Builds the app's router. Feature pieces add their screens here: a tab
@@ -288,39 +289,60 @@ StatefulShellBranch _settings(AppDependencies deps, SourcesCubit sources) =>
       ],
     );
 
-/// The Insights tab and the weekly summary pushed from it.
-StatefulShellBranch _insights(AppDependencies deps) => StatefulShellBranch(
-  routes: [
-    GoRoute(
-      path: Routes.insights,
-      pageBuilder: (context, state) => NoTransitionPage(
-        child: BlocProvider(
-          create: (_) => InsightsCubit(
-            inputs: deps.insights,
-            use24h: MediaQuery.alwaysUse24HourFormatOf(context),
-          )..start(),
-          child: const InsightsTab(),
-        ),
-      ),
-      routes: [
-        GoRoute(
-          path: 'week',
-          pageBuilder: (context, state) => CupertinoPage(
-            child: BlocProvider(
-              create: (_) => WeeklySummaryCubit(
-                inputs: deps.insights,
-                render: buildWeeklyPdf,
-                sharer: deps.reportSharer,
-                use24h: MediaQuery.alwaysUse24HourFormatOf(context),
-              )..start(),
-              child: const WeeklySummaryScreen(),
-            ),
+/// The Insights tab, and the weekly summary and Share report pushed from
+/// it.
+StatefulShellBranch _insights(AppDependencies deps) {
+  final render = systemReportRenderer();
+  String? sourceName(SourceId? id) => deps.catalog.byId(id)?.name;
+  return StatefulShellBranch(
+    routes: [
+      GoRoute(
+        path: Routes.insights,
+        pageBuilder: (context, state) => NoTransitionPage(
+          child: BlocProvider(
+            create: (_) => InsightsCubit(
+              inputs: deps.insights,
+              use24h: MediaQuery.alwaysUse24HourFormatOf(context),
+            )..start(),
+            child: const InsightsTab(),
           ),
         ),
-      ],
-    ),
-  ],
-);
+        routes: [
+          GoRoute(
+            path: 'week',
+            pageBuilder: (context, state) => CupertinoPage(
+              child: BlocProvider(
+                create: (_) => WeeklySummaryCubit(
+                  inputs: deps.insights,
+                  render: render,
+                  sharer: deps.reportSharer,
+                  sourceName: sourceName,
+                  use24h: MediaQuery.alwaysUse24HourFormatOf(context),
+                )..start(),
+                child: const WeeklySummaryScreen(),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: 'report',
+            pageBuilder: (context, state) => CupertinoPage(
+              child: BlocProvider(
+                create: (_) => ReportCubit(
+                  inputs: deps.insights,
+                  render: render,
+                  sharer: deps.reportSharer,
+                  sourceName: sourceName,
+                  use24h: MediaQuery.alwaysUse24HourFormatOf(context),
+                )..start(),
+                child: const ReportScreen(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
 
 Page<void> _logSheet(
   GoRouterState state,

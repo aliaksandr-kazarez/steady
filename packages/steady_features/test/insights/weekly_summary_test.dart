@@ -109,7 +109,7 @@ void main() {
 
   group('WeeklySummaryCubit', () {
     late RecordingSharer sharer;
-    late List<WeeklyReport> rendered;
+    late List<ClinicReport> rendered;
     late WeeklySummaryCubit cubit;
 
     setUp(() {
@@ -117,11 +117,12 @@ void main() {
       rendered = [];
       cubit = WeeklySummaryCubit(
         inputs: inputs(),
-        render: (r) async {
+        render: (r, {name}) async {
           rendered.add(r);
           return [1, 2, 3];
         },
         sharer: sharer,
+        sourceName: (_) => 'Sample data',
       );
     });
 
@@ -149,17 +150,23 @@ void main() {
       expect(cubit.canPrevious, isTrue);
     });
 
-    test('share renders the week and hands the PDF to the sheet', () async {
-      await cubit.start();
-      await cubit.share();
-      expect(rendered.single, cubit.state.report);
-      final (bytes, name, subject) = sharer.shared.single;
-      expect(bytes, [1, 2, 3]);
-      expect(name, 'steady-week-2026-11-23.pdf');
-      expect(subject, 'Steady weekly summary, 23 to 29 Nov 2026');
-      expect(cubit.state.sharing, isFalse);
-      expect(cubit.state.shareError, isNull);
-    });
+    test(
+      'share renders the week as a report and hands it to the sheet',
+      () async {
+        await cubit.start();
+        await cubit.share();
+        final r = rendered.single;
+        expect(r.dayCount, 7);
+        expect(r.periodLine, '7 days: 23 to 29 Nov 2026');
+        expect(r.detailLine, startsWith('Sample data'));
+        final (bytes, name, subject) = sharer.shared.single;
+        expect(bytes, [1, 2, 3]);
+        expect(name, 'steady-report-2026-11-23-7d.pdf');
+        expect(subject, 'Steady glucose report, 23 to 29 Nov 2026');
+        expect(cubit.state.sharing, isFalse);
+        expect(cubit.state.shareError, isNull);
+      },
+    );
 
     test('a failed share says so and can be retried', () async {
       await cubit.start();

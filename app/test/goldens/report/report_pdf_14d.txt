@@ -1,0 +1,405 @@
+Every day
+Midnight to midnight on one scale. Marks underneath: logged meals (triangles) and activity (bars). Under each day: time in range and average.
+Tue 17
+90%
+avg 127
+Wed 18
+85%
+avg 137
+Thu 19
+79%
+avg 141
+Fri 20
+86%
+avg 130
+Sat 21
+82%
+avg 132
+Sun 22
+81%
+avg 144
+Mon 23
+85%
+avg 136
+Tue 24
+83%
+avg 139
+Wed 25
+78%
+avg 141
+Thu 26
+79%
+avg 144
+Fri 27
+97%
+avg 126
+Sat 28
+76%
+avg 139
+Sun 29
+79%
+avg 147
+Mon 30
+81%
+avg 136
+Highs and lows
+Every stretch below 70 mg/dL or above 250 mg/dL lasting 15 min or more.
+Date
+Band
+Start
+Length
+Lowest or highest
+Tue 17 Nov
+Below 70
+03:45
+40 min
+55
+Wed 18 Nov
+Above 250
+19:20
+50 min
+262
+Thu 19 Nov
+Above 250
+21:00
+1 h 10 min
+277
+Fri 20 Nov
+Below 70
+04:10
+50 min
+47
+Sat 21 Nov
+Below 70
+03:35
+45 min
+54
+Sun 22 Nov
+Above 250
+18:55
+1 h 35 min
+303
+Thu 26 Nov
+Above 250
+20:40
+1 h 5 min
+275
+Sat 28 Nov
+Below 70
+04:05
+35 min
+59
+Sat 28 Nov
+Above 250
+21:05
+55 min
+263
+Sun 29 Nov
+Above 250
+19:45
+1 h 30 min
+301
+Day by day
+Glucose in mg/dL. Bands as a share of each day's sensor time.
+Date
+Sensor
+Average
+Lowest
+Highest
+Below 54
+54 to 69
+70 to 180
+181 to 250
+Above 250
+Meals
+Tue 17 Nov
+100%
+127
+55
+193
+–
+3%
+90%
+8%
+–
+3
+Wed 18 Nov
+100%
+137
+101
+262
+–
+–
+85%
+12%
+3%
+3
+Thu 19 Nov
+100%
+141
+99
+277
+–
+–
+79%
+16%
+5%
+3
+Fri 20 Nov
+100%
+130
+47
+231
+1%
+2%
+86%
+11%
+–
+3
+Sat 21 Nov
+100%
+132
+54
+206
+–
+3%
+82%
+15%
+–
+3
+Sun 22 Nov
+100%
+144
+97
+303
+–
+–
+81%
+13%
+7%
+3
+Mon 23 Nov
+92%
+136
+98
+247
+–
+–
+85%
+15%
+–
+3
+Tue 24 Nov
+100%
+139
+97
+248
+–
+–
+83%
+17%
+–
+3
+Wed 25 Nov
+100%
+141
+91
+250
+–
+–
+78%
+22%
+–
+3
+Thu 26 Nov
+100%
+144
+96
+275
+–
+–
+79%
+17%
+5%
+3
+Fri 27 Nov
+100%
+126
+96
+187
+–
+–
+97%
+3%
+–
+3
+Sat 28 Nov
+100%
+139
+59
+263
+–
+2%
+76%
+18%
+4%
+3
+Sun 29 Nov
+100%
+147
+95
+301
+–
+–
+79%
+15%
+6%
+3
+Mon 30 Nov
+100%
+136
+102
+238
+–
+–
+81%
+19%
+–
+3
+14 days
+99%
+137
+47
+303
+<1%
+1%
+83%
+14%
+2%
+42
+Time in ranges. Each reading stands for the time until the next one, up to 15 min; longer stretches count as no data. Very low is under 54 mg/dL, low under 70 mg/dL, in range from 70 mg/dL to 180 mg/dL, high over 180 mg/dL and very high over 250 mg/dL. These are the limits set in the app; the standard ones come from the international consensus on CGM time in range (Battelino et al. 2019).
+Average, GMI and variability. Average glucose is weighted by time. GMI (%) = 3.31 + 0.02392 x average glucose in mg/dL (Bergenstal et al. 2018). It is an estimate from sensor data, not a lab test. Variability (CV) is the standard deviation divided by the average. A figure is labelled an early estimate until it covers 14 days with sensor data for 70% of the time.
+Daily pattern. Readings grouped into 15 min slots of the day across all days; the 5th, 25th, 50th, 75th and 95th percentile of each slot, lightly smoothed. The time of day table uses 6-hour parts from midnight.
+Highs and lows. A stretch counts when readings stay below 70 mg/dL or above 250 mg/dL for at least 15 min without a break in the data.
+Source. Readings as the sensor's own app shared them, stored on this phone. Steady does not change or correct sensor values.
+How these numbers are worked out
+Glucose report  ·  Jordan Lee
+17 to 30 Nov 2026  ·  mg/dL
+Made with Steady, for people who wear a CGM. Not a medical device. It is not medical advice.
+Page 2 of 2
+Glucose report  ·  Jordan Lee
+17 to 30 Nov 2026  ·  mg/dL
+Made with Steady, for people who wear a CGM. Not a medical device. It is not medical advice.
+Page 3 of 3
+Glucose report
+Jordan Lee  ·  Created 30 Nov 2026
+14 days: 17 to 30 Nov 2026
+LibreLinkUp  ·  mg/dL  ·  range 70 to 180 mg/dL
+Time in ranges
+Share of sensor time in each band.
+Very high
+Above 250
+2%
+31 min a day
+High
+181 to 250
+14%
+3 h 24 min a day
+In range
+70 to 180
+83%
+19 h 53 min a day
+Low
+54 to 69
+1%
+11 min a day
+Very low
+Below 54
+<1%
+1 min a day
+Statistics
+Next to the 14 days before, 3 to 16 Nov 2026.
+This period
+Before
+Average glucose
+mg/dL
+137
+136
+GMI
+Estimated from the average
+6.6%
+6.6%
+Variability (CV)
+SD as a share of the average
+30.5%
+30.3%
+Standard deviation
+mg/dL
+42
+41
+Sensor active
+Share of the period with readings
+99.4%
+100.0%
+Time in range
+70 to 180 mg/dL
+83%
+84%
+Daily pattern
+All 14 days laid over one 24-hour day.
+5th to 95th percentile
+25th to 75th percentile
+Median
+Time of day
+Night
+00:00 to 06:00
+Morning
+06:00 to 12:00
+Afternoon
+12:00 to 18:00
+Evening
+18:00 to 00:00
+Median
+105
+136
+133
+151
+In range
+97%
+80%
+88%
+66%
+Below range
+3%
+0%
+0%
+0%
+Above range
+0%
+20%
+12%
+34%
+Made with Steady, for people who wear a CGM. Not a medical device. It is not medical advice.
+Page 1 of 3
+00:00
+03:00
+06:00
+09:00
+12:00
+15:00
+18:00
+21:00
+00:00
+54
+70
+180
+250
+300
+Glucose report  ·  Jordan Lee
+17 to 30 Nov 2026  ·  mg/dL
+Made with Steady, for people who wear a CGM. Not a medical device. It is not medical advice.
+Page 2 of 3
+Glucose report  ·  Jordan Lee
+17 to 30 Nov 2026  ·  mg/dL
+Made with Steady, for people who wear a CGM. Not a medical device. It is not medical advice.
+Page 3 of 3

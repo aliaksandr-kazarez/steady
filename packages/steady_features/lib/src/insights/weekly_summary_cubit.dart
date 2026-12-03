@@ -7,6 +7,8 @@ import 'package:steady_core/steady_core.dart';
 import '../copy/formats.dart';
 import '../copy/insight_copy.dart';
 import '../copy/templates.dart';
+import '../report/clinic_report.dart';
+import '../report/report_cubit.dart';
 import 'insights_inputs.dart';
 
 /// The weekly summary as text, ready for the screen and the PDF.
@@ -150,10 +152,6 @@ DateTime mondayOf(DateTime t) {
   return _addDays(d, -(d.weekday - DateTime.monday));
 }
 
-/// Turns a [WeeklyReport] into PDF bytes. Lives in the app, which owns the
-/// PDF layout.
-typedef WeeklyReportRenderer = Future<List<int>> Function(WeeklyReport report);
-
 /// Hands a file to the platform share sheet.
 abstract interface class ReportSharer {
   Future<void> share(
@@ -212,19 +210,23 @@ final class WeeklyState {
 }
 
 /// The weekly summary page: one Monday-to-Sunday week at a time, starting
-/// with the last complete week, and sharing it as a PDF.
+/// with the last complete week, and sharing that week as a glucose
+/// report PDF.
 final class WeeklySummaryCubit extends Cubit<WeeklyState> {
   WeeklySummaryCubit({
     required this.inputs,
     required this.render,
     required this.sharer,
+    required this.sourceName,
     this.use24h = true,
   }) : super(_at(_addDays(mondayOf(inputs.clock()), -7), inputs.clock()));
 
   final InsightsInputs inputs;
-  final WeeklyReportRenderer render;
+  final ClinicReportRenderer render;
   final ReportSharer sharer;
+  final SourceNamer sourceName;
   final bool use24h;
+  InsightsData? _data;
   StreamSubscription<void>? _sub;
   int _generation = 0;
 
@@ -266,6 +268,7 @@ final class WeeklySummaryCubit extends Cubit<WeeklyState> {
       TimeRange(_addDays(weekStart, -14), end.isBefore(now) ? end : now),
     );
     if (isClosed || generation != _generation) return;
+    _data = data;
     final report = WeeklyReport.compute(
       data: data,
       weekStart: weekStart,
@@ -275,17 +278,27 @@ final class WeeklySummaryCubit extends Cubit<WeeklyState> {
     emit(state.copyWith(report: report));
   }
 
-  /// Renders the current week and opens the share sheet.
+  /// Renders the current week as a glucose report and opens the share
+  /// sheet.
   Future<void> share() async {
-    final report = state.report;
-    if (report == null || state.loading || state.sharing) return;
+    final data = _data;
+    if (data == null || state.loading || state.sharing) return;
     emit(state.copyWith(sharing: true, shareError: () => null));
     try {
+      final now = inputs.clock();
+      final end = _addDays(state.weekStart, 7);
+      final report = ClinicReport.compute(
+        data: data,
+        period: TimeRange(state.weekStart, end.isBefore(now) ? end : now),
+        now: now,
+        sourceName: sourceName(data.settings.activeSource),
+        use24h: use24h,
+      );
       final bytes = await render(report);
       await sharer.share(
         bytes,
         fileName: report.fileName,
-        subject: '${report.title}, ${report.dateLine}',
+        subject: report.subject,
       );
       if (!isClosed) emit(state.copyWith(sharing: false));
     } on Object {

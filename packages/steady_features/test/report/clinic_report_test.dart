@@ -1,0 +1,370 @@
+import 'package:steady_core/steady_core.dart';
+import 'package:steady_core/testing.dart';
+import 'package:steady_features/steady_features.dart';
+import 'package:test/test.dart';
+
+import '../insights/fixtures.dart';
+
+final class RecordingSharer implements ReportSharer {
+  final shared = <(List<int>, String, String)>[];
+  Object? failWith;
+
+  @override
+  Future<void> share(
+    List<int> bytes, {
+    required String fileName,
+    required String subject,
+  }) async {
+    if (failWith != null) throw failWith!;
+    shared.add((bytes, fileName, subject));
+  }
+}
+
+/// 100 mg/dL, with 30 minutes at 60 every night from 03:00 on 25 Nov and
+/// an hour at 300 from 20:00 on 28 Nov.
+double sample(DateTime t) {
+  final l = t.toLocal();
+  final day = DateTime(l.year, l.month, l.day);
+  if (day == DateTime(2026, 11, 25) && l.hour == 3 && l.minute < 30) {
+    return 60;
+  }
+  if (day == DateTime(2026, 11, 28) && l.hour == 20) return 300;
+  return 100;
+}
+
+InsightsInputs inputsWith({
+  AppSettings settings = const AppSettings(),
+  DateTime? from,
+  List<LogEntry> logs = const [],
+}) => InsightsInputs(
+  readings: InMemoryGlucoseRepository(
+    readings: readings(from ?? DateTime(2026, 11, 17), now, value: sample),
+  ),
+  logs: InMemoryLogRepository(entries: logs),
+  activity: InMemoryActivityRepository(),
+  settings: InMemorySettingsStore(settings),
+  clock: () => now,
+);
+
+final breakfast = MealEntry(
+  id: 'm1',
+  time: DateTime(2026, 11, 29, 8, 30),
+  utcOffset: Duration.zero,
+  title: 'Oats',
+);
+
+final walk = ActivityEntry(
+  id: 'a1',
+  time: DateTime(2026, 11, 29, 17),
+  utcOffset: Duration.zero,
+  kind: ActivityKind.walk,
+  duration: const Duration(minutes: 40),
+);
+
+Future<ClinicReport> compute(
+  ReportLength length, {
+  AppSettings settings = const AppSettings(),
+  DateTime? from,
+}) async {
+  final inputs = inputsWith(
+    settings: settings,
+    from: from,
+    logs: [breakfast, walk],
+  );
+  final period = length.periodAt(now);
+  final data = await inputs.load(
+    TimeRange(now.subtract(const Duration(days: 200)), now),
+  );
+  return ClinicReport.compute(
+    data: data,
+    period: period,
+    now: now,
+    sourceName: 'Sample data',
+  );
+}
+
+void main() {
+  test('periods end now and count today as a day', () {
+    final p = ReportLength.twoWeeks.periodAt(now);
+    expect(p.start, DateTime(2026, 11, 17).toUtc());
+    expect(p.end, now.toUtc());
+    expect(
+      ReportLength.week.periodAt(now).start,
+      DateTime(2026, 11, 24).toUtc(),
+    );
+    expect(ReportLength.values.map((l) => l.label), [
+      '7D',
+      '14D',
+      '30D',
+      '90D',
+    ]);
+  });
+
+  group('ClinicReport', () {
+    test('header, bands and statistics for 7 days', () async {
+      final r = await compute(ReportLength.week);
+      expect(r.hasData, isTrue);
+      expect(r.dayCount, 7);
+      expect(r.title, 'Glucose report');
+      expect(r.created, 'Created 30 Nov 2026');
+      expect(r.hasBefore, isTrue);
+      expect(r.periodLine, '7 days: 24 to 30 Nov 2026');
+      expect(r.detailLine, 'Sample data  ·  mg/dL  ·  range 70 to 180 mg/dL');
+      expect(r.bands.map((b) => b.band), GlucoseBand.values.reversed);
+      expect(r.bands.map((b) => b.limits), [
+        'Above 250',
+        '181 to 250',
+        '70 to 180',
+        '54 to 69',
+        'Below 54',
+      ]);
+      final sum = r.bands.fold(0.0, (s, b) => s + b.fraction);
+      expect(sum, closeTo(1, 1e-9));
+      final veryHigh = r.bands.first;
+      expect(veryHigh.fraction, greaterThan(0));
+      expect(veryHigh.perDay, endsWith(' a day'));
+      expect(r.bands[2].percent, '99%');
+      expect(r.stats.map((s) => s.label), [
+        'Average glucose',
+        'GMI',
+        'Variability (CV)',
+        'Standard deviation',
+        'Sensor active',
+        'Time in range',
+      ]);
+      expect(r.stats.first.note, 'mg/dL');
+      expect(r.stats.last.note, '70 to 180 mg/dL');
+      // The 7 days before (17 to 23 Nov) are all at 100.
+      expect(r.statsSub, 'Next to the 7 days before, 17 to 23 Nov 2026.');
+      expect(r.stats.first.before, '100');
+      expect(r.stats[1].before, '5.7%');
+      expect(r.stats.last.before, '100%');
+      // Today is only partly over, so not all of the period has data.
+      expect(r.early, isNotNull);
+    });
+
+    test('time of day, days and the small charts', () async {
+      final r = await compute(ReportLength.week);
+      expect(r.dayParts.map((p) => p.name), [
+        'Night',
+        'Morning',
+        'Afternoon',
+        'Evening',
+      ]);
+      expect(r.dayParts.first.hours, '00:00 to 06:00');
+      expect(r.dayParts.last.hours, '18:00 to 00:00');
+      expect(r.dayParts.first.median, '100');
+      expect(r.dayParts[1].below, '0%');
+      expect(r.dayParts[1].above, '0%');
+      expect(r.days, hasLength(7));
+      expect(r.views, hasLength(7));
+      expect(r.daysTitle, 'Every day');
+      final sun = r.days[5];
+      expect(sun.label, 'Sun 29');
+      expect(sun.tableDate, 'Sun 29 Nov');
+      expect(sun.meals, 1);
+      expect(sun.mealMinutes, [510]);
+      expect(sun.activity.single, (from: 1020.0, to: 1060.0));
+      expect(sun.trace, hasLength(1));
+      expect(sun.trace!.single.first.minute, 0);
+      expect(sun.sensor, '100%');
+      expect(sun.bands, ['–', '–', '100%', '–', '–']);
+      final wed = r.days[1];
+      expect(wed.lowest, '60');
+      expect(wed.bands[1], '2%');
+      final sat = r.days[4];
+      expect(sat.highest, '300');
+      expect(sat.average, '108');
+      expect(r.total.tableDate, '7 days');
+      expect(r.total.meals, 1);
+    });
+
+    test('highs and lows, oldest first', () async {
+      final r = await compute(ReportLength.week);
+      expect(r.stretches, hasLength(2));
+      final high = r.stretches.last;
+      expect(high.kind, StretchKind.veryHigh);
+      expect(high.date, 'Sat 28 Nov');
+      expect(high.band, 'Above 250');
+      expect(high.start, '20:00');
+      expect(high.length, '1 h');
+      expect(high.extreme, '300');
+      final low = r.stretches.first;
+      expect(low.band, 'Below 70');
+      expect(low.start, '03:00');
+      expect(low.length, '30 min');
+      expect(low.extreme, '60');
+      expect(r.stretchMore, isNull);
+      expect(
+        r.stretchSub,
+        'Every stretch below 70 mg/dL or above 250 mg/dL lasting 15 min '
+        'or more.',
+      );
+    });
+
+    test('30 days keeps the small charts to the last 14', () async {
+      final r = await compute(ReportLength.month, from: DateTime(2026, 9, 1));
+      expect(r.days, hasLength(30));
+      expect(r.views, hasLength(14));
+      expect(r.views.first.date, DateTime(2026, 11, 17));
+      expect(r.daysTitle, 'The last 14 days');
+      expect(r.days.first.trace, isNull);
+      expect(r.periodLine, '30 days: 1 to 30 Nov 2026');
+      expect(r.fileName, 'steady-report-2026-11-01-30d.pdf');
+      expect(r.subject, 'Steady glucose report, 1 to 30 Nov 2026');
+    });
+
+    test('a period across months and with no data before it', () async {
+      final r = await compute(ReportLength.twoWeeks);
+      expect(r.periodLine, '14 days: 17 to 30 Nov 2026');
+      expect(r.statsSub, 'No readings from the 14 days before.');
+      expect(r.hasBefore, isFalse);
+      expect(r.stats.first.before, '–');
+      final q = await compute(ReportLength.quarter);
+      expect(q.periodLine, '90 days: 2 Sep to 30 Nov 2026');
+      // Days without readings show dashes.
+      expect(q.days.first.hasData, isFalse);
+      expect(q.days.first.average, '–');
+      expect(q.days.first.inRange, '–');
+    });
+
+    test('mmol/L limits do not overlap', () async {
+      final r = await compute(
+        ReportLength.week,
+        settings: const AppSettings(unit: GlucoseUnit.mmol),
+      );
+      expect(r.bands.map((b) => b.limits), [
+        'Above 13.9',
+        '10.1 to 13.9',
+        '3.9 to 10.0',
+        '3.0 to 3.8',
+        'Below 3.0',
+      ]);
+      expect(r.stats.first.value, '5.6');
+      expect(r.tableSub, contains('mmol/L'));
+    });
+
+    test('no readings', () async {
+      final r = ClinicReport.compute(
+        data: InsightsData(
+          series: GlucoseSeries.empty,
+          settings: const AppSettings(),
+        ),
+        period: ReportLength.week.periodAt(now),
+        now: now,
+      );
+      expect(r.hasData, isFalse);
+      expect(r.early, isNull);
+      expect(r.stats.first.value, '–');
+      expect(r.stretches, isEmpty);
+      expect(r.detailLine, 'mg/dL  ·  range 70 to 180 mg/dL');
+    });
+
+    test('no forbidden wording anywhere in the report', () async {
+      final r = await compute(ReportLength.quarter);
+      final texts = [
+        r.title,
+        r.periodLine,
+        r.detailLine,
+        r.statsSub,
+        ?r.early,
+        r.patternSub,
+        r.daysTitle,
+        r.stretchSub,
+        r.tableSub,
+        for (final b in r.bands) ...[b.label, b.limits, b.perDay],
+        for (final s in r.stats) ...[s.label, s.note],
+        for (final p in r.dayParts) ...[p.name, p.hours],
+        for (final m in r.methodology) ...[m.title, m.body],
+        Templates.reportFooter,
+        ClinicReport.page(1, 3),
+      ];
+      for (final s in texts) {
+        expect(findForbiddenWording(s), isEmpty, reason: s);
+      }
+      expect(ClinicReport.page(2, 3), 'Page 2 of 3');
+    });
+  });
+
+  group('ReportCubit', () {
+    late RecordingSharer sharer;
+    late List<(ClinicReport, String?)> rendered;
+    late ReportCubit cubit;
+
+    setUp(() {
+      sharer = RecordingSharer();
+      rendered = [];
+      cubit = ReportCubit(
+        inputs: inputsWith(),
+        render: (r, {name}) async {
+          rendered.add((r, name));
+          return [1, 2, 3];
+        },
+        sharer: sharer,
+        sourceName: (id) => id == null ? null : 'Sample data',
+      );
+    });
+
+    tearDown(() => cubit.close());
+
+    test('starts on 14 days and switches period', () async {
+      expect(cubit.state.loading, isTrue);
+      expect(cubit.state.canShare, isFalse);
+      await cubit.start();
+      expect(cubit.state.length, ReportLength.twoWeeks);
+      expect(cubit.state.report!.dayCount, 14);
+      expect(cubit.state.canShare, isTrue);
+      final switching = cubit.select(ReportLength.week);
+      expect(cubit.state.loading, isTrue);
+      await switching;
+      expect(cubit.state.report!.dayCount, 7);
+    });
+
+    test('shares with the typed name, trimmed, and never stores it', () async {
+      await cubit.start();
+      cubit.setName('  Jordan Lee ');
+      await cubit.share();
+      expect(rendered.single.$2, 'Jordan Lee');
+      final (bytes, file, subject) = sharer.shared.single;
+      expect(bytes, [1, 2, 3]);
+      expect(file, 'steady-report-2026-11-17-14d.pdf');
+      expect(subject, 'Steady glucose report, 17 to 30 Nov 2026');
+      cubit.setName('   ');
+      await cubit.share();
+      expect(rendered.last.$2, isNull);
+    });
+
+    test('a failed share says so and can be retried', () async {
+      await cubit.start();
+      sharer.failWith = StateError('no sheet');
+      await cubit.share();
+      expect(cubit.state.shareError, Templates.reportShareFailed);
+      expect(cubit.state.sharing, isFalse);
+      sharer.failWith = null;
+      await cubit.share();
+      expect(cubit.state.shareError, isNull);
+      expect(sharer.shared, hasLength(1));
+    });
+
+    test('nothing to share without readings', () async {
+      final empty = ReportCubit(
+        inputs: InsightsInputs(
+          readings: InMemoryGlucoseRepository(),
+          logs: InMemoryLogRepository(),
+          activity: InMemoryActivityRepository(),
+          settings: InMemorySettingsStore(const AppSettings()),
+          clock: () => now,
+        ),
+        render: (r, {name}) async => [1],
+        sharer: sharer,
+        sourceName: (_) => null,
+      );
+      await empty.start();
+      expect(empty.state.report!.hasData, isFalse);
+      expect(empty.state.canShare, isFalse);
+      await empty.share();
+      expect(sharer.shared, isEmpty);
+      await empty.close();
+    });
+  });
+}

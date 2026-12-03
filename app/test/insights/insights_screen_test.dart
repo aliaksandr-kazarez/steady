@@ -123,7 +123,7 @@ void main() {
       await openInsights(tester, sharer: sharer);
       await tester.tapKey('insights.weekly');
       await tester.tapKey('weekly.share');
-      expect(sharer.shared.single.fileName, 'steady-week-2026-11-23.pdf');
+      expect(sharer.shared.single.fileName, 'steady-report-2026-11-23-7d.pdf');
       await tester.unmountApp();
     });
 

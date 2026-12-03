@@ -56,3 +56,7 @@ dev_dependencies:
 flutter:
   uses-material-design: false
   generate: true
+  # Inter (SIL Open Font License, Inter-OFL.txt), embedded in the glucose
+  # report PDF so any language prints.
+  assets:
+    - assets/fonts/

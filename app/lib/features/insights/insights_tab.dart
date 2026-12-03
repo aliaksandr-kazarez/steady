@@ -66,7 +66,7 @@ class InsightsTab extends StatelessWidget {
       padding: EdgeInsets.only(top: 16),
     ),
     const SizedBox(height: 16),
-    _weeklyLink(context),
+    _reportLinks(context),
     const SizedBox(height: 16),
     Disclaimer(view.footer),
   ];
@@ -219,7 +219,7 @@ class InsightsTab extends StatelessWidget {
           ],
         ),
       SizedBox(height: t.space.m),
-      _weeklyLink(context),
+      _reportLinks(context),
       ReadSuggestionRow(
         place: 'insights',
         triggers: view.readTriggers,
@@ -230,8 +230,15 @@ class InsightsTab extends StatelessWidget {
     ];
   }
 
-  Widget _weeklyLink(BuildContext context) => Panel(
+  Widget _reportLinks(BuildContext context) => Panel(
     children: [
+      LinkRow(
+        key: const Key('insights.report'),
+        title: Templates.reportLink,
+        subtitle: Templates.reportLinkBody,
+        framed: false,
+        onTap: () => context.push(Routes.insightsReport),
+      ),
       LinkRow(
         key: const Key('insights.weekly'),
         title: Templates.weeklyLink,

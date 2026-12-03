@@ -7,7 +7,7 @@ import 'flow_helpers.dart';
 
 /// An onboarded person with sample data opens Insights, switches the
 /// period, opens a "What is this?" sheet, then opens the weekly summary,
-/// pages back a week and shares it as a PDF.
+/// pages back a week and shares it as a glucose report PDF.
 Future<void> browseInsightsAndShareWeek(WidgetTester tester) async {
   final sharer = RecordingSharer();
   final deps = e2eDependencies(
@@ -59,12 +59,73 @@ Future<void> browseInsightsAndShareWeek(WidgetTester tester) async {
   expect(find.text('Last week'), findsOneWidget);
 
   await tapKey(tester, 'weekly.share');
+  await _until(tester, () => sharer.shared.isNotEmpty);
   final shared = sharer.shared.single;
-  expect(shared.fileName, 'steady-week-2026-11-23.pdf');
-  expect(shared.subject, 'Steady weekly summary, 23 to 29 Nov 2026');
+  expect(shared.fileName, 'steady-report-2026-11-23-7d.pdf');
+  expect(shared.subject, 'Steady glucose report, 23 to 29 Nov 2026');
   expect(String.fromCharCodes(shared.bytes.take(5)), '%PDF-');
 
   await tapKey(tester, 'page.back');
   expect(find.byKey(const Key('insights.weekly')), findsOneWidget);
   await endApp(tester);
+}
+
+/// An onboarded person with sample data opens Share report from Insights,
+/// picks 30 days, types a name and shares the PDF; then picks 7 days and
+/// shares again without a name.
+Future<void> shareGlucoseReport(WidgetTester tester) async {
+  final sharer = RecordingSharer();
+  final deps = e2eDependencies(
+    settings: const AppSettings(
+      activeSource: SourceId.demo,
+      disclaimerAccepted: true,
+      onboardingComplete: true,
+    ),
+    sharer: sharer,
+  );
+  await startApp(tester, deps);
+  await tester.tap(find.text('Insights'));
+  await tester.pumpAndSettle();
+  final link = find.byKey(const Key('insights.report'));
+  await reveal(tester, link);
+  await tapKey(tester, 'insights.report');
+
+  expect(find.text('Share report'), findsWidgets);
+  expect(find.byKey(const Key('report.numbers')), findsOneWidget);
+  await tester.tap(find.text('30D'));
+  await tester.pumpAndSettle();
+  expect(find.textContaining('30 days: '), findsOneWidget);
+
+  await tester.enterText(find.byKey(const Key('report.name')), 'Sam Example');
+  await tester.pumpAndSettle();
+  await tapKey(tester, 'report.share');
+  await _until(tester, () => sharer.shared.isNotEmpty);
+  final first = sharer.shared.single;
+  expect(first.fileName, endsWith('-30d.pdf'));
+  expect(first.subject, startsWith('Steady glucose report, '));
+  expect(String.fromCharCodes(first.bytes.take(5)), '%PDF-');
+  expect(find.text('The PDF could not be shared.'), findsNothing);
+
+  await tester.tap(find.text('7D'));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byKey(const Key('report.name')), '');
+  await tester.pumpAndSettle();
+  await tapKey(tester, 'report.share');
+  await _until(tester, () => sharer.shared.length == 2);
+  expect(sharer.shared.last.fileName, endsWith('-7d.pdf'));
+
+  await tapKey(tester, 'page.back');
+  expect(link, findsOneWidget);
+  await endApp(tester);
+}
+
+/// Lets real async work (font loading, PDF layout) finish until [done].
+Future<void> _until(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; i < 200 && !done(); i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
 }

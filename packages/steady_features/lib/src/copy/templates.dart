@@ -182,6 +182,123 @@ abstract final class Templates {
   static const weeklyPdfTitle = 'Steady weekly summary';
   static const weeklyCreated = 'Created on {date}.';
 
+  // Glucose report (the shareable PDF and the screen that makes it).
+  static const reportLink = 'Share report';
+  static const reportLinkBody =
+      'A PDF with time in ranges, the daily pattern and every day, to share '
+      'or print.';
+  static const reportTitle = 'Glucose report';
+  static const reportFileTitle = 'Steady glucose report';
+  static const reportPeriodLabel = 'Report period';
+  static const reportNameLabel = 'Name on the report';
+  static const reportNameHint = 'Optional';
+  static const reportNameNote = 'Printed at the top of the report. Not stored.';
+  static const reportShare = 'Share PDF';
+  static const reportShareFailed = 'The PDF could not be shared.';
+  static const reportNoData = 'No sensor data in this period yet.';
+  static const reportIncludes =
+      'Time in ranges, statistics next to the period before, the daily '
+      'pattern, a chart of each of the last {views} days, highs and lows, '
+      'and a table of every day.';
+  static const reportPeriod = '{days} days: {dates}';
+  static const reportDates = '{start} to {end}';
+  static const reportCreated = 'Created {date}';
+  static const reportRange = 'range {span}';
+  static const reportPage = 'Page {page} of {pages}';
+  static const reportFooter =
+      'Made with Steady, for people who wear a CGM. Not a medical device. It '
+      'is not medical advice.';
+  static const reportTirTitle = 'Time in ranges';
+  static const reportTirSub = 'Share of sensor time in each band.';
+  static const reportVeryHigh = 'Very high';
+  static const reportHigh = 'High';
+  static const reportInRange = 'In range';
+  static const reportLow = 'Low';
+  static const reportVeryLow = 'Very low';
+  static const reportAbove = 'Above {value}';
+  static const reportBelow = 'Below {value}';
+  static const reportBetween = '{from} to {to}';
+  static const reportPerDay = '{time} a day';
+  static const reportStatsTitle = 'Statistics';
+  static const reportStatsSub = 'Next to the {days} days before, {dates}.';
+  static const reportStatsNoBefore = 'No readings from the {days} days before.';
+  static const reportThisPeriod = 'This period';
+  static const reportBefore = 'Before';
+  static const reportAverage = 'Average glucose';
+  static const reportGmi = 'GMI';
+  static const reportGmiNote = 'Estimated from the average';
+  static const reportCv = 'Variability (CV)';
+  static const reportCvNote = 'SD as a share of the average';
+  static const reportSd = 'Standard deviation';
+  static const reportSensor = 'Sensor active';
+  static const reportSensorNote = 'Share of the period with readings';
+  static const reportTir = 'Time in range';
+  static const reportEarly =
+      'Less than {days} days of sensor data, or under {coverage} of the time '
+      'covered: figures are an early estimate.';
+  static const reportPatternTitle = 'Daily pattern';
+  static const reportPatternSub = 'All {days} days laid over one 24-hour day.';
+  static const reportLegendOuter = '5th to 95th percentile';
+  static const reportLegendInner = '25th to 75th percentile';
+  static const reportLegendMedian = 'Median';
+  static const reportPartsTitle = 'Time of day';
+  static const reportNight = 'Night';
+  static const reportMorning = 'Morning';
+  static const reportAfternoon = 'Afternoon';
+  static const reportEvening = 'Evening';
+  static const reportMedian = 'Median';
+  static const reportBelowRange = 'Below range';
+  static const reportAboveRange = 'Above range';
+  static const reportDaysTitle = 'Every day';
+  static const reportLastDaysTitle = 'The last {days} days';
+  static const reportDaysSub =
+      'Midnight to midnight on one scale. Marks underneath: logged meals '
+      '(triangles) and activity (bars). Under each day: time in range and '
+      'average.';
+  static const reportDayAverage = 'avg {value}';
+  static const reportStretchTitle = 'Highs and lows';
+  static const reportStretchSub =
+      'Every stretch below {low} or above {veryHigh} lasting {min} or more.';
+  static const reportStretchNone = 'None in this period.';
+  static const reportStretchMore = '{count} earlier ones are not listed.';
+  static const reportDate = 'Date';
+  static const reportBand = 'Band';
+  static const reportStart = 'Start';
+  static const reportLength = 'Length';
+  static const reportExtreme = 'Lowest or highest';
+  static const reportTableTitle = 'Day by day';
+  static const reportTableSub =
+      'Glucose in {unit}. Bands as a share of each day\'s sensor time.';
+  static const reportSensorCol = 'Sensor';
+  static const reportAverageCol = 'Average';
+  static const reportLowest = 'Lowest';
+  static const reportHighest = 'Highest';
+  static const reportMeals = 'Meals';
+  static const reportTotal = '{days} days';
+  static const reportMethodTitle = 'How these numbers are worked out';
+  static const reportMethodBandsTitle = 'Time in ranges';
+  static const reportMethodBands =
+      'Each reading stands for the time until the next one, up to {cap}; '
+      'longer stretches count as no data. Very low is under {veryLow}, low '
+      'under {low}, in range from {low} to {high}, high over {high} and very '
+      'high over {veryHigh}. These are the limits set in the app; the '
+      'standard ones come from the international consensus on CGM time in '
+      'range (Battelino et al. 2019).';
+  static const reportMethodPatternTitle = 'Daily pattern';
+  static const reportMethodPattern =
+      'Readings grouped into {bin} slots of the day across all days; the '
+      '5th, 25th, 50th, 75th and 95th percentile of each slot, lightly '
+      'smoothed. The time of day table uses {hours}-hour parts from '
+      'midnight.';
+  static const reportMethodStretchTitle = 'Highs and lows';
+  static const reportMethodStretch =
+      'A stretch counts when readings stay below {low} or above {veryHigh} '
+      'for at least {min} without a break in the data.';
+  static const reportMethodSourceTitle = 'Source';
+  static const reportMethodSource =
+      'Readings as the sensor\'s own app shared them, stored on this phone. '
+      'Steady does not change or correct sensor values.';
+
   // Footer shown with every insight and summary.
   static const footer =
       'Steady describes your sensor data. It is not medical advice. Talk '
@@ -246,6 +363,93 @@ abstract final class Templates {
 
   /// Every template above, for the wording scan.
   static const all = <String>[
+    reportLink,
+    reportLinkBody,
+    reportTitle,
+    reportFileTitle,
+    reportPeriodLabel,
+    reportNameLabel,
+    reportNameHint,
+    reportNameNote,
+    reportShare,
+    reportShareFailed,
+    reportNoData,
+    reportIncludes,
+    reportPeriod,
+    reportDates,
+    reportCreated,
+    reportRange,
+    reportPage,
+    reportFooter,
+    reportTirTitle,
+    reportTirSub,
+    reportVeryHigh,
+    reportHigh,
+    reportInRange,
+    reportLow,
+    reportVeryLow,
+    reportAbove,
+    reportBelow,
+    reportBetween,
+    reportPerDay,
+    reportStatsTitle,
+    reportStatsSub,
+    reportStatsNoBefore,
+    reportThisPeriod,
+    reportBefore,
+    reportAverage,
+    reportGmi,
+    reportGmiNote,
+    reportCv,
+    reportCvNote,
+    reportSd,
+    reportSensor,
+    reportSensorNote,
+    reportTir,
+    reportEarly,
+    reportPatternTitle,
+    reportPatternSub,
+    reportLegendOuter,
+    reportLegendInner,
+    reportLegendMedian,
+    reportPartsTitle,
+    reportNight,
+    reportMorning,
+    reportAfternoon,
+    reportEvening,
+    reportMedian,
+    reportBelowRange,
+    reportAboveRange,
+    reportDaysTitle,
+    reportLastDaysTitle,
+    reportDaysSub,
+    reportDayAverage,
+    reportStretchTitle,
+    reportStretchSub,
+    reportStretchNone,
+    reportStretchMore,
+    reportDate,
+    reportBand,
+    reportStart,
+    reportLength,
+    reportExtreme,
+    reportTableTitle,
+    reportTableSub,
+    reportSensorCol,
+    reportAverageCol,
+    reportLowest,
+    reportHighest,
+    reportMeals,
+    reportTotal,
+    reportMethodTitle,
+    reportMethodBandsTitle,
+    reportMethodBands,
+    reportMethodPatternTitle,
+    reportMethodPattern,
+    reportMethodStretchTitle,
+    reportMethodStretch,
+    reportMethodSourceTitle,
+    reportMethodSource,
     verdictSteady,
     verdictSmallBump,
     verdictSpike,

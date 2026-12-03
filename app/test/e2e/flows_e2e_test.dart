@@ -29,6 +29,7 @@ void main() {
     'browse insights and share a week',
     onPhone(browseInsightsAndShareWeek),
   );
+  testWidgets('share a glucose report', onPhone(shareGlucoseReport));
   testWidgets(
     'read in context and in the Library',
     onPhone(readInContextAndLibrary),
