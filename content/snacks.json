@@ -62,7 +62,7 @@
       "title": "Why the sensor trails real life",
       "topic": "cgm",
       "body": "Glucose reaches the fluid under your skin a few minutes after it shows up in your blood. That delay is why a sensor can look calm for a moment while a meal or a walk is already changing things.\n\nThe trend arrow helps here. It shows which way your readings have been heading, not only where they are right now.",
-      "takeaway": "Read the arrow with the number: direction matters as much as the value.",
+      "takeaway": "The arrow shows direction, which matters as much as the value.",
       "triggers": ["first_week", "after_meal_spike"],
       "sourceIds": ["niddk_cgm"]
     },
@@ -89,7 +89,7 @@
       "title": "Your pattern is your own",
       "topic": "basics",
       "body": "The same breakfast can lift one person's glucose a lot and another's only a little. Sleep, stress, recent activity and even the time of day all change the response.\n\nThat is why comparing your own days with each other tells you more than comparing yourself with anyone else's chart.",
-      "takeaway": "Compare yourself with your own past days, not with other people.",
+      "takeaway": "Your own past days say more than other people's charts.",
       "triggers": ["after_meal_spike", "high_variability"],
       "sourceIds": ["niddk_cgm", "medlineplus_glucose"]
     },
@@ -133,8 +133,8 @@
       "id": "sugary-drinks",
       "title": "Drinks move glucose fast",
       "topic": "food",
-      "body": "Juice, regular soda and sweetened coffee drinks deliver sugar with little fiber, so they can raise glucose quickly. Water, unsweetened tea and plain sparkling water have no such effect.\n\nIf a sharp rise puzzles you, check whether a drink was part of that meal.",
-      "takeaway": "Liquid sugar acts fast. Check drinks when a rise surprises you.",
+      "body": "Juice, regular soda and sweetened coffee drinks deliver sugar with little fiber, so they can raise glucose quickly. Water, unsweetened tea and plain sparkling water have no such effect.\n\nWhen a sharp rise is hard to explain, a drink that came with the meal can be part of the reason.",
+      "takeaway": "Liquid sugar acts fast, so a drink can explain a surprising rise.",
       "triggers": ["after_meal_spike"],
       "sourceIds": ["medlineplus_carbs", "dga"]
     },
@@ -160,7 +160,7 @@
       "id": "walk-after-meals",
       "title": "A short walk after eating",
       "topic": "movement",
-      "body": "Working muscles take up glucose from the blood, so many people see a smaller rise when they move after a meal, even with light movement such as a ten-minute walk.\n\nSteady marks walks and steps on the chart so you can see what happens for you. If activity is new for you, check with your care team first.",
+      "body": "Working muscles take up glucose from the blood, so many people see a smaller rise when they move after a meal, even with light movement such as a ten-minute walk.\n\nSteady marks walks and steps on the chart so you can see what happens for you. If activity is new for you, your care team can say what suits you.",
       "takeaway": "Many people see a smaller rise after a walk. Your chart shows what happens for you.",
       "triggers": ["after_meal_spike", "post_walk"],
       "sourceIds": ["cdc_activity", "pag"]
@@ -169,8 +169,8 @@
       "id": "weekly-activity",
       "title": "How much movement counts",
       "topic": "movement",
-      "body": "Public health guidelines for adults suggest at least 150 minutes of moderate activity a week, such as brisk walking, plus muscle-strengthening on two or more days.\n\nThat can be split into short pieces across the week. Anything is better than nothing, and your care team can help you start at a pace that suits you.",
-      "takeaway": "Short bouts add up. Start where you are.",
+      "body": "Public health guidelines for adults suggest at least 150 minutes of moderate activity a week, such as brisk walking, plus muscle-strengthening on two or more days.\n\nThat can be split into short pieces across the week. Any amount counts, and a care team can help with a pace that suits you.",
+      "takeaway": "Short bouts of movement add up across the week.",
       "triggers": ["weekly_summary"],
       "sourceIds": ["cdc_activity", "pag"]
     },
@@ -178,7 +178,7 @@
       "id": "muscle-strength",
       "title": "Strong muscles use more glucose",
       "topic": "movement",
-      "body": "Muscle is one of the main places the body stores and uses glucose. Strength work such as bodyweight exercises, resistance bands or weights builds muscle, which gives glucose more places to go.\n\nTwo sessions a week is the common guideline. Start gently and ask your care team if you are unsure what is right for you.",
+      "body": "Muscle is one of the main places the body stores and uses glucose. Strength work such as bodyweight exercises, resistance bands or weights builds muscle, which gives glucose more places to go.\n\nTwo sessions a week is the common guideline. Many people begin gently, and a care team can say what is right for you.",
       "takeaway": "Strength work is a good partner to walking.",
       "triggers": ["weekly_summary"],
       "sourceIds": ["pag", "cdc_activity"]
@@ -187,8 +187,8 @@
       "id": "exercise-and-lows",
       "title": "Activity can lower glucose for hours",
       "topic": "movement",
-      "body": "Exercise can keep lowering glucose for hours afterward, sometimes into the next day. For people who take certain medicines, this can lead to low readings.\n\nIf you take a medicine that can lower glucose, ask your care team how to plan around activity. Steady only shows your readings and does not advise on medicine.",
-      "takeaway": "Activity can lower glucose for hours. Ask your care team if you take medicine that lowers it.",
+      "body": "Exercise can keep lowering glucose for hours afterward, sometimes into the next day. For people who take certain medicines, this can lead to low readings.\n\nIf you take a medicine that can lower glucose, your care team can explain how activity fits with it. Steady only shows your readings and does not advise on medicine.",
+      "takeaway": "Activity can lower glucose for hours, and some medicines add to that effect.",
       "triggers": ["post_walk", "low_reading"],
       "sourceIds": ["pag", "medlineplus_glucose"]
     },
@@ -196,8 +196,8 @@
       "id": "sitting-breaks",
       "title": "Breaking up long sitting",
       "topic": "movement",
-      "body": "Long stretches of sitting are linked with less favorable glucose levels. Standing, stretching or walking for a few minutes every half hour or hour is a low-effort habit worth trying.\n\nSteady shows steps from your phone, so you can see whether a quieter hour matches a higher stretch on the chart.",
-      "takeaway": "A few minutes of movement during a long sit is enough to try.",
+      "body": "Long stretches of sitting are linked with less favorable glucose levels. Many people stand, stretch or walk for a few minutes every half hour or hour, a habit that takes little effort.\n\nSteady shows steps from your phone, so you can see whether a quieter hour matches a higher stretch on the chart.",
+      "takeaway": "A few minutes of movement can break up a long sit.",
       "triggers": ["after_meal_spike"],
       "sourceIds": ["cdc_activity", "pag"]
     },
@@ -214,7 +214,7 @@
       "id": "overnight-reading",
       "title": "Reading your overnight line",
       "topic": "sleep",
-      "body": "Overnight, your body is not digesting a meal or moving about, so the line is usually flatter than in the day. A steady overnight stretch is a useful baseline to know.\n\nA rise that starts a few hours after a late or large dinner is common. If the overnight line surprises you often, share the chart with your care team.",
+      "body": "Overnight, your body is not digesting a meal or moving about, so the line is usually flatter than in the day. A steady overnight stretch is a useful baseline to know.\n\nA rise that starts a few hours after a late or large dinner is common. If the overnight line often surprises you, it is something a care team can look at with you.",
       "takeaway": "Your overnight line is a quiet baseline worth knowing.",
       "triggers": ["overnight_high"],
       "sourceIds": ["niddk_cgm", "medlineplus_glucose"]
@@ -241,8 +241,8 @@
       "id": "illness",
       "title": "Being unwell changes your numbers",
       "topic": "stress",
-      "body": "A cold or infection can push glucose up for a few days, even when you eat less. Your usual habits may not give your usual numbers.\n\nWhen you are ill, ask your care team in advance what they want you to do and when to call them. Steady cannot advise on that, but it can show them what happened.",
-      "takeaway": "Illness can raise glucose. Know when to call your care team before you need to.",
+      "body": "A cold or infection can push glucose up for a few days, even when you eat less. Your usual habits may not give your usual numbers.\n\nFeeling unwell is a reason to reach a care team or urgent care. Steady does not advise on illness, but its chart can show what happened.",
+      "takeaway": "Illness can raise glucose for a few days.",
       "triggers": ["high_time_in_range"],
       "sourceIds": ["medlineplus_glucose"]
     },
@@ -250,8 +250,8 @@
       "id": "reading-a-high",
       "title": "When a reading is above range",
       "topic": "highs",
-      "body": "One reading above your range is common and not a cause for alarm. What matters more is how long glucose stays up and whether it keeps climbing.\n\nIf readings stay high for a long time, or you feel very thirsty, very tired or unwell, contact your care team. Do not wait for the next appointment.",
-      "takeaway": "A single high is common. Long stretches deserve a call to your care team.",
+      "body": "One reading above your range is common and not a cause for alarm. What matters more is how long glucose stays up and whether it keeps climbing.\n\nReadings that stay high for a long time, or feeling very thirsty, very tired or unwell, are a reason to reach a care team or urgent care.",
+      "takeaway": "A single high is common. Long stretches are a reason to reach a care team.",
       "triggers": ["high_time_in_range", "overnight_high"],
       "sourceIds": ["medlineplus_glucose"]
     },
@@ -259,7 +259,7 @@
       "id": "high-signs",
       "title": "How you feel and what the chart shows",
       "topic": "highs",
-      "body": "How you feel and what the chart shows can differ. You can feel fine with a high reading, or unwell with a reading in range, and sensor readings can arrive late.\n\nSteady is not an alarm and does not watch over you. If you feel unwell, contact your care team or get urgent care, whatever the chart shows.",
+      "body": "How you feel and what the chart shows can differ. You can feel fine with a high reading, or unwell with a reading in range, and sensor readings can arrive late.\n\nSteady is not an alarm and does not watch over you. Feeling unwell is a reason to reach a care team or urgent care, whatever the chart shows.",
       "takeaway": "How you feel comes first. Steady is not an alarm.",
       "triggers": ["high_time_in_range"],
       "sourceIds": ["medlineplus_glucose"]
@@ -269,7 +269,7 @@
       "title": "When a reading is below range",
       "topic": "lows",
       "body": "Readings below your range show in the low band on the chart. Lows are most often linked with certain medicines, delayed meals or extra activity, and a sensor can also read low when it is pressed on during sleep.\n\nSteady does not alert you to lows. Your care team can explain what a low reading means for you and what to do if you feel unwell.",
-      "takeaway": "Steady shows lows but does not alert. Ask your care team what a low means for you.",
+      "takeaway": "Steady shows lows but does not alert. A care team can explain what a low means for you.",
       "triggers": ["low_reading"],
       "sourceIds": ["medlineplus_glucose"]
     },
@@ -277,8 +277,8 @@
       "id": "overnight-lows",
       "title": "Lows during sleep",
       "topic": "lows",
-      "body": "Lows can happen at night without waking you. If you take medicine that can cause low glucose, a sensor is one way to notice them, but Steady does not sound alarms and is not a safety device.\n\nIf you see low readings overnight, tell your care team. They may want to adjust your plan.",
-      "takeaway": "Overnight lows are worth telling your care team about.",
+      "body": "Lows can happen at night without waking you. If you take medicine that can cause low glucose, a sensor is one way to notice them, but Steady does not sound alarms and is not a safety device.\n\nLow readings overnight are useful for a care team to know about, since they may change your plan.",
+      "takeaway": "Overnight lows are useful information for a care team.",
       "triggers": ["overnight_low", "low_reading"],
       "sourceIds": ["medlineplus_glucose", "niddk_cgm"]
     },
@@ -295,7 +295,7 @@
       "id": "alcohol",
       "title": "Alcohol and your chart",
       "topic": "food",
-      "body": "Alcohol can affect glucose in different ways. Sweet mixed drinks can raise it, while alcohol itself can lead to lower glucose hours later, especially without food.\n\nIf you drink, doing so with food and checking your chart the next morning is one way to learn your own pattern. Ask your care team what is safe for you.",
+      "body": "Alcohol can affect glucose in different ways. Sweet mixed drinks can raise it, while alcohol itself can lead to lower glucose hours later, especially without food.\n\nThe chart the next morning shows how a drink played out for you. A care team can explain what is safe for you.",
       "takeaway": "Alcohol can push glucose either way, and the effect can come hours later.",
       "triggers": ["overnight_high", "overnight_low"],
       "sourceIds": ["medlineplus_carbs", "medlineplus_glucose"]
@@ -320,9 +320,9 @@
     },
     {
       "id": "appointment-prep",
-      "title": "Bring your chart to appointments",
+      "title": "Your chart at appointments",
       "topic": "appointments",
-      "body": "A weekly summary and a few days of charts give your care team far more to work with than memory alone. Note anything that stood out, such as a rough night, a travel day or a new routine.\n\nThe weekly summary in Steady can be shared as a PDF for this. Your care team decides what the numbers mean for you.",
+      "body": "A weekly summary and a few days of charts give your care team far more to work with than memory alone. A note on anything that stood out, such as a rough night, a travel day or a new routine, adds context.\n\nThe weekly summary in Steady can be shared as a PDF for this. Your care team decides what the numbers mean for you.",
       "takeaway": "A shared summary makes a short appointment more useful.",
       "triggers": ["weekly_summary"],
       "sourceIds": ["niddk_cgm"]

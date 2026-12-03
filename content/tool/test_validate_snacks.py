@@ -22,6 +22,22 @@ class ValidateSnacks(unittest.TestCase):
         d["snacks"][0]["takeaway"] = "Useful with type 2 diabetes."
         self.assertTrue(any("condition word" in e for e in v.validate(d)))
 
+    def test_command_is_caught(self):
+        for text in ["Ask your care team what is safe for you.",
+                     "Do not wait for the next appointment.",
+                     "If you feel unwell, contact your care team.",
+                     "Short bouts add up. Start where you are."]:
+            d = copy.deepcopy(DATA)
+            d["snacks"][0]["takeaway"] = text
+            self.assertTrue(any("tells the reader what to do" in e for e in v.validate(d)), text)
+
+    def test_plain_statements_pass(self):
+        for text in ["Feeling unwell is a reason to reach a care team or urgent care.",
+                     "If you are curious, your meal cards let you compare the two.",
+                     "When you log a meal, Steady follows your readings.",
+                     "Working muscles take up glucose. Walking helps many people."]:
+            self.assertIsNone(v.imperative(text), text)
+
     def test_long_body_is_caught(self):
         d = copy.deepcopy(DATA)
         d["snacks"][0]["body"] = "word " * 120

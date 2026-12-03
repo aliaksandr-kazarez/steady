@@ -426,6 +426,22 @@ void main() {
       r'hypoglyc\w*|hyperglyc\w*|disease\w*|patients?)\b',
       caseSensitive: false,
     );
+    // A sentence may not open with a command, even after a leading
+    // condition ("If you feel unwell, contact ...").
+    final command = RegExp(
+      r'^(?:(?:if|when|before|after|while|once|until|unless)\b[^.]*?,\s*)?'
+      r'(add|agree|aim|ask|avoid|be|begin|bring|call|check|choose|compare|'
+      r"consider|contact|cut|discuss|do|don't|drink|eat|fill|find|focus|"
+      r'follow|get|give|go|keep|know|learn|let|limit|log|look|make|mention|'
+      r'move|note|notice|pair|pick|plan|prepare|put|reach|read|record|'
+      r'remember|schedule|see|seek|share|skip|speak|start|stop|swap|take|'
+      r'talk|tell|think|track|try|use|wait|walk|watch|write)\b',
+      caseSensitive: false,
+    );
+    Iterable<String> sentences(String s) => s
+        .trim()
+        .split(RegExp(r'(?<=[.!?:])\s+|\n\n'))
+        .where((x) => x.isNotEmpty);
     int words(String s) => RegExp(r"[A-Za-z0-9'’./%-]+").allMatches(s).length;
 
     for (final g in SteadyGuide.values) {
@@ -441,6 +457,9 @@ void main() {
         for (final text in [g.title, g.body, g.takeaway]) {
           expect(forbidden.firstMatch(text)?.group(0), isNull, reason: text);
           expect(conditions.firstMatch(text)?.group(0), isNull, reason: text);
+          for (final sentence in sentences(text)) {
+            expect(command.hasMatch(sentence), isFalse, reason: sentence);
+          }
         }
       });
     }

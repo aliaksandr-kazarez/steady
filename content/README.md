@@ -22,13 +22,16 @@ topic, the situations they suit (`triggers`) and the sources they are based on.
 ## Rules for writing
 
 Plain, calm words. No advice to dose or change treatment, no diagnosis, no
-food morality ("bad", "cheat"). Defer to the person's care team. The forbidden
-word list lives in `tool/validate_snacks.py`.
+food morality ("bad", "cheat"). Reads explain; they never tell the person what
+to do, so no sentence opens with a command ("Ask", "Check", "Do not wait"),
+even after an "If ..." clause. Safety pointers are plain statements: "Feeling
+unwell is a reason to reach a care team or urgent care." The forbidden word
+list and the command check live in `tool/validate_snacks.py`.
 
 ## Checks
 
 ```
-python3 content/tool/validate_snacks.py          # schema, word counts, forbidden words (every PR in CI)
+python3 content/tool/validate_snacks.py          # schema, word counts, forbidden words, commands (every PR in CI)
 python3 -m unittest discover -s content/tool     # validator tests
 python3 content/tool/check_links.py              # needs network; weekly in CI (content-links.yml)
 ```

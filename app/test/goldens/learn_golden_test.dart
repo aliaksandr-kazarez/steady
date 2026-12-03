@@ -24,7 +24,7 @@ List<Snack> _snacks() => [
         'Glucose reaches the fluid under your skin a few minutes after it '
         'shows up in your blood.\n\nThe trend arrow helps here. It shows '
         'which way your readings have been heading.',
-    takeaway: 'Read the arrow with the number.',
+    takeaway: 'The arrow shows direction as well as the value.',
     topics: const ['cgm'],
     sources: const [_source],
   ),
@@ -47,7 +47,7 @@ List<Snack> _snacks() => [
   Snack(
     id: 'd',
     title: 'The plate method',
-    body: 'Fill about half the plate with non-starchy vegetables.',
+    body: 'In this method, about half the plate is non-starchy vegetables.',
     takeaway: 'An easy starting point.',
     topics: const ['food'],
     sources: const [_source],
