@@ -2,9 +2,7 @@
 // for review without a phone (CI: .github/workflows/widgets.yml):
 //
 //   swiftc -parse-as-library -o /tmp/render \
-//     app/ios/SteadyWidgets/GlanceModel.swift \
-//     app/ios/SteadyWidgets/SharedGlanceStore.swift \
-//     app/ios/SteadyWidgets/GlanceViews.swift \
+//     $(grep -L -E '^import (WidgetKit|ActivityKit)' app/ios/SteadyWidgets/*.swift) \
 //     app/ios/SteadyWidgets/Preview/render.swift
 //   /tmp/render packages/steady_features/test/glance/fixtures out/
 //
@@ -51,6 +49,18 @@ struct Render {
         try save(lock(ZStack { Circle().fill(Color.white.opacity(0.18)); CircularGlanceView(model: model) }, 76, 76), .dark, out, "lock-circle-\(lockTag)")
         try save(lock(InlineGlanceView(model: model).font(.system(size: 15, weight: .semibold)), 300, 24), .dark, out, "lock-inline-\(lockTag)")
       }
+      // The live view (Live Activity): its state as the app sends it, now
+      // and once stale.
+      let live = LiveGlanceState(glance: glance)
+      for (when, stale) in [("now", false), ("later", true)] {
+        for scheme in [ColorScheme.light, .dark] {
+          let palette = SteadyPalette(scheme)
+          let tag = "\(name)-\(when)-\(scheme == .dark ? "dark" : "light")"
+          try save(liveLock(LiveLockView(state: live, stale: stale, palette: palette), palette), scheme, out, "live-lock-\(tag)")
+        }
+        try save(island(LiveIslandCompact(state: live, stale: stale)), .dark, out, "live-island-compact-\(name)-\(when)")
+        try save(island(LiveIslandExpanded(state: live, stale: stale)), .dark, out, "live-island-expanded-\(name)-\(when)")
+      }
       print("✓ \(name): \(glance.valueText) \(glance.unitLabel), \(glance.moments.count) moments")
     }
   }
@@ -74,6 +84,25 @@ struct Render {
       .background(Color(red: 0.16, green: 0.2, blue: 0.28))
   }
 
+  /// The Lock Screen banner over a wallpaper, as wide as on an iPhone
+  /// 16 Pro.
+  static func liveLock<V: View>(_ view: V, _ palette: SteadyPalette) -> some View {
+    view
+      .frame(width: 370, alignment: .leading)
+      .background(palette.background.opacity(0.72))
+      .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+      .padding(16)
+      .background(LinearGradient(
+        colors: [Color(red: 0.2, green: 0.3, blue: 0.45), Color(red: 0.55, green: 0.42, blue: 0.5)],
+        startPoint: .top, endPoint: .bottom))
+  }
+
+  static func island<V: View>(_ view: V) -> some View {
+    view
+      .padding(12)
+      .background(Color(white: 0.92))
+  }
+
   @MainActor
   static func save<V: View>(_ view: V, _ scheme: ColorScheme, _ dir: URL, _ name: String) throws {
     let renderer = ImageRenderer(content: view.environment(\.colorScheme, scheme))
@@ -84,5 +113,44 @@ struct Render {
       let png = rep.representation(using: .png, properties: [:])
     else { throw NSError(domain: "render", code: 1) }
     try png.write(to: dir.appendingPathComponent("\(name).png"))
+  }
+}
+
+/// The Dynamic Island, compact: the value left of the camera, the trend
+/// right of it.
+struct LiveIslandCompact: View {
+  let state: LiveGlanceState
+  let stale: Bool
+
+  var body: some View {
+    HStack(spacing: 0) {
+      LiveCompactValue(state: state, stale: stale)
+        .frame(width: 52, alignment: .leading)
+      Capsule().fill(Color(white: 0.08)).frame(width: 126, height: 37)
+      LiveCompactTrend(state: state, stale: stale)
+        .frame(width: 40, alignment: .trailing)
+    }
+    .padding(.horizontal, 14)
+    .frame(height: 37)
+    .background(Capsule().fill(Color.black))
+  }
+}
+
+/// The Dynamic Island, expanded.
+struct LiveIslandExpanded: View {
+  let state: LiveGlanceState
+  let stale: Bool
+
+  var body: some View {
+    VStack(spacing: 8) {
+      Capsule().fill(Color(white: 0.08)).frame(width: 126, height: 37)
+      LiveExpandedTop(state: state, stale: stale)
+      LiveExpandedCurve(state: state, stale: stale)
+    }
+    .padding(.horizontal, 20)
+    .padding(.top, 10)
+    .padding(.bottom, 18)
+    .frame(width: 370)
+    .background(RoundedRectangle(cornerRadius: 44, style: .continuous).fill(Color.black))
   }
 }

@@ -33,6 +33,7 @@ AppDependencies e2eDependencies({
   Uri? healthAccessUrl,
   LicenseLoader? licenses,
   GlancePublisher? glance,
+  LiveActivityHost? liveActivity,
 }) {
   final fake = clock ?? FakeClock(now ?? e2eNow);
   final demo = DemoGlucoseSource(
@@ -74,6 +75,7 @@ AppDependencies e2eDependencies({
     reportSharer: sharer ?? RecordingSharer(),
     uiTick: null,
     glance: glance ?? const NoopGlancePublisher(),
+    liveActivityHost: liveActivity ?? const NoLiveActivityHost(),
   );
 }
 

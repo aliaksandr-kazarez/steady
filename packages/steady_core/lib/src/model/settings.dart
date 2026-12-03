@@ -15,6 +15,7 @@ final class AppSettings {
     this.disclaimerAccepted = false,
     this.onboardingComplete = false,
     this.chartHintSeen = false,
+    this.liveActivity = false,
   });
 
   final GlucoseUnit unit;
@@ -37,6 +38,10 @@ final class AppSettings {
   /// that says how is no longer needed.
   final bool chartHintSeen;
 
+  /// Whether the latest reading is shown live on the Lock Screen and in
+  /// the Dynamic Island.
+  final bool liveActivity;
+
   AppSettings copyWith({
     GlucoseUnit? unit,
     TargetRange? targetRange,
@@ -45,6 +50,7 @@ final class AppSettings {
     bool? disclaimerAccepted,
     bool? onboardingComplete,
     bool? chartHintSeen,
+    bool? liveActivity,
   }) => AppSettings(
     unit: unit ?? this.unit,
     targetRange: targetRange ?? this.targetRange,
@@ -53,6 +59,7 @@ final class AppSettings {
     disclaimerAccepted: disclaimerAccepted ?? this.disclaimerAccepted,
     onboardingComplete: onboardingComplete ?? this.onboardingComplete,
     chartHintSeen: chartHintSeen ?? this.chartHintSeen,
+    liveActivity: liveActivity ?? this.liveActivity,
   );
 
   @override
@@ -64,7 +71,8 @@ final class AppSettings {
       other.activeSource == activeSource &&
       other.disclaimerAccepted == disclaimerAccepted &&
       other.onboardingComplete == onboardingComplete &&
-      other.chartHintSeen == chartHintSeen;
+      other.chartHintSeen == chartHintSeen &&
+      other.liveActivity == liveActivity;
 
   @override
   int get hashCode => Object.hash(
@@ -75,5 +83,6 @@ final class AppSettings {
     disclaimerAccepted,
     onboardingComplete,
     chartHintSeen,
+    liveActivity,
   );
 }

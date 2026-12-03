@@ -61,6 +61,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ],
             ),
+            const _LiveActivitySection(),
             SizedBox(height: t.space.xxl),
             const _DataSourcesSection(),
             SizedBox(height: t.space.xxl),
@@ -240,6 +241,44 @@ class _DataSourcesSection extends StatelessWidget {
                 onTap: () => AppScope.of(context).openUrl(accessUrl),
               ),
           ],
+        );
+      },
+    );
+  }
+}
+
+/// The live reading on the Lock Screen and in the Dynamic Island, where
+/// the phone has it; nothing elsewhere.
+class _LiveActivitySection extends StatelessWidget {
+  const _LiveActivitySection();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.steady;
+    return BlocBuilder<LiveActivityCubit, LiveActivityView>(
+      builder: (context, view) {
+        if (!view.available) return const SizedBox.shrink();
+        final cubit = context.read<LiveActivityCubit>();
+        return Padding(
+          padding: EdgeInsets.only(top: t.space.xxl),
+          child: GroupedSection(
+            header: LiveActivityCopy.header,
+            footer: LiveActivityCopy.footer,
+            children: [
+              GroupedRow(
+                title: LiveActivityCopy.title,
+                subtitle: view.subtitle,
+                trailing: Semantics(
+                  label: LiveActivityCopy.title,
+                  child: CupertinoSwitch(
+                    key: const Key('settings.liveActivity'),
+                    value: view.enabled,
+                    onChanged: view.loaded ? cubit.setEnabled : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
         );
       },
     );

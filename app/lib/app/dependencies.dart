@@ -20,6 +20,7 @@ import 'content.dart';
 import 'file_key_value_store.dart';
 import 'background_channel.dart';
 import 'glance_channel.dart';
+import 'live_activity_channel.dart';
 import 'licenses.dart';
 import 'secure_secret_store.dart';
 
@@ -65,6 +66,7 @@ class AppDependencies {
     LicenseLoader? licenses,
     ShippedSoftware? shipped,
     this.glance = const NoopGlancePublisher(),
+    this.liveActivityHost = const NoLiveActivityHost(),
   }) : _loadLicenses = licenses ?? registryLicenses,
        shipped = shipped ?? shippedSoftware(),
        content = content ?? bundledContent(),
@@ -171,6 +173,7 @@ class AppDependencies {
       version: await installedVersion(),
       onDispose: storage.close,
       glance: _platformGlance(),
+      liveActivityHost: _platformLiveActivity(),
     );
   }
 
@@ -205,6 +208,7 @@ class AppDependencies {
       // The widgets show the sample curve too, to try them without a
       // sensor.
       glance: _platformGlance(),
+      liveActivityHost: _platformLiveActivity(),
     );
   }
 
@@ -302,6 +306,17 @@ class AppDependencies {
     log: log,
   );
 
+  /// The live glucose view on the Lock Screen and in the Dynamic Island.
+  final LiveActivityHost liveActivityHost;
+
+  /// Shows or ends the live view as the person's switch in Settings says.
+  late final LiveActivityKeeper liveActivity = LiveActivityKeeper(
+    settings: settings,
+    host: liveActivityHost,
+    feed: glanceFeed,
+    log: log,
+  );
+
   /// What a background wake-up does for the widgets: one sync of the
   /// active source, then a new snapshot.
   late final WidgetRefresh widgetRefresh = WidgetRefresh(
@@ -392,6 +407,7 @@ class AppDependencies {
   void start() {
     _sync.start();
     glanceFeed.start();
+    liveActivity.start();
     if (!kIsWeb && Platform.isIOS) answerBackgroundRefresh(refreshWidgets);
     _exportChanges ??= readings.changes.listen(
       (_) => unawaited(exportGlucose()),
@@ -405,6 +421,7 @@ class AppDependencies {
   /// Fetches the active source, new workouts, sleep and steps again, e.g.
   /// on resume.
   Future<void> refresh() async {
+    unawaited(liveActivity.resumed());
     await Future.wait([
       _sync.refresh(),
       importWorkouts(),
@@ -483,6 +500,7 @@ class AppDependencies {
 
   Future<void> dispose() async {
     await _sync.stop();
+    await liveActivity.stop();
     await glanceFeed.stop();
     await _exportChanges?.cancel();
     await glucoseExporter?.stop();
@@ -497,6 +515,11 @@ GlancePublisher _platformGlance() =>
     !kIsWeb && (Platform.isIOS || Platform.isAndroid)
     ? const ChannelGlancePublisher()
     : const NoopGlancePublisher();
+
+/// The live view exists only on iOS.
+LiveActivityHost _platformLiveActivity() => !kIsWeb && Platform.isIOS
+    ? const ChannelLiveActivityHost()
+    : const NoLiveActivityHost();
 
 /// iOS: sets NSURLIsExcludedFromBackupKey on [dir] (see AppDelegate.swift).
 /// Android excludes it in the manifest's backup rules instead.

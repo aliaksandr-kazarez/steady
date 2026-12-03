@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:source_demo/source_demo.dart';
 import 'package:steady_core/steady_core.dart';
 import 'package:steady_core/testing.dart';
+import 'package:steady/app/dependencies.dart';
 
 import 'e2e_dependencies.dart';
 import 'flow_helpers.dart';
@@ -107,4 +108,81 @@ Future<void> widgetsUpdateInBackground(WidgetTester tester) async {
   );
   expect(second.isStale, isFalse);
   await tester.runAsync(deps.dispose);
+}
+
+/// The live reading on the Lock Screen: off until turned on in Settings,
+/// then it shows what Home shows; it ends when turned off, and comes back
+/// each time Steady comes to the front while it is on (iOS ends it eight
+/// hours after it starts). New readings reach it through the widgets'
+/// snapshot, so background wake-ups keep it fresh too.
+Future<void> liveReadingFollowsSettings(WidgetTester tester) async {
+  final clock = FakeClock(e2eNow);
+  final widgets = RecordingGlancePublisher();
+  final live = RecordingLiveActivityHost();
+  final deps = e2eDependencies(
+    clock: clock,
+    glance: widgets,
+    liveActivity: live,
+    settings: const AppSettings(
+      activeSource: SourceId.demo,
+      disclaimerAccepted: true,
+      onboardingComplete: true,
+    ),
+  );
+  await startApp(tester, deps);
+  await tester.runAsync(() => deps.glanceFeed.idle);
+  await tester.pumpAndSettle();
+  expect(live.calls, isEmpty);
+
+  // Turned on in Settings: it shows the value Home shows.
+  await tapKey(tester, 'tab.settings');
+  expect(find.text('Live reading'), findsOneWidget);
+  await tapKey(tester, 'settings.liveActivity');
+  await tester.runAsync(() => deps.liveActivity.idle);
+  await tester.pumpAndSettle();
+  final shown = live.showing!;
+  expect(live.calls, ['show ${shown.valueText}']);
+  await tapKey(tester, 'tab.home');
+  final readout = find.byKey(const Key('today.readout'));
+  expect(
+    find.descendant(of: readout, matching: find.text(shown.valueText)),
+    findsOneWidget,
+  );
+
+  // A new reading arrives: it goes out with the widgets' snapshot, which
+  // also updates the running view (in front, or during a background
+  // wake-up, see widgetsUpdateInBackground).
+  clock.advance(const Duration(minutes: 3));
+  final demo = deps.catalog.byId(SourceId.demo)!.source as DemoGlucoseSource;
+  final reading = demo.tick()!;
+  await tester.pumpAndSettle();
+  await tester.runAsync(() => deps.glanceFeed.idle);
+  expect(widgets.published.last.readingTime, reading.time);
+
+  // Back in front hours later: it is shown again with the newest reading.
+  clock.advance(const Duration(hours: 9));
+  final later = demo.tick()!;
+  await resume(tester, deps);
+  expect(live.calls, hasLength(2));
+  expect(live.showing!.readingTime, later.time);
+
+  // Turned off: it ends, and stays off when Steady comes back.
+  await tapKey(tester, 'tab.settings');
+  await tapKey(tester, 'settings.liveActivity');
+  await tester.runAsync(() => deps.liveActivity.idle);
+  await tester.pumpAndSettle();
+  expect(live.calls.last, 'end');
+  await resume(tester, deps);
+  expect(live.calls.last, 'end');
+  expect(live.calls, hasLength(3));
+  await endApp(tester);
+}
+
+/// Brings the app back to the front, as after the phone was unlocked.
+Future<void> resume(WidgetTester tester, AppDependencies deps) async {
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  await tester.pumpAndSettle();
+  await tester.runAsync(() => deps.liveActivity.idle);
+  await tester.pumpAndSettle();
 }

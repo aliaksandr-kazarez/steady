@@ -284,6 +284,7 @@ void main() {
       activeSource: SourceId.libreLinkUp,
       disclaimerAccepted: true,
       onboardingComplete: true,
+      liveActivity: true,
     );
     expect(
       SqlSettingsStore.decodeSettings(SqlSettingsStore.encodeSettings(s)),

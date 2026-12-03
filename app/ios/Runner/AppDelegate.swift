@@ -56,23 +56,49 @@ import WidgetKit
     }
   }
 
-  /// `steady/glance` channel: `publish(json)` keeps the widgets' snapshot
-  /// (`GlanceSnapshot.toJson` in steady_core) in the keychain group shared
-  /// with the SteadyWidgets extension (SharedGlanceStore.swift), then asks
-  /// WidgetKit to redraw them.
+  /// `steady/glance` channel:
+  ///
+  /// - `publish(json)` keeps the widgets' snapshot (`GlanceSnapshot.toJson`
+  ///   in steady_core) in the keychain group shared with the SteadyWidgets
+  ///   extension (SharedGlanceStore.swift), asks WidgetKit to redraw them,
+  ///   and updates the live view if it is running;
+  /// - `liveSupport()`, `liveShow(json)` and `liveEnd()` drive the live
+  ///   view on the Lock Screen and in the Dynamic Island
+  ///   (LiveGlanceActivity.swift, live_activity_channel.dart).
   private func registerGlanceChannel(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "steady/glance", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
-      guard call.method == "publish", let json = call.arguments as? String else {
+      switch (call.method, call.arguments) {
+      case ("publish", let json as String):
+        var stored: FlutterError?
+        do {
+          try SharedGlanceStore.write(json)
+          WidgetCenter.shared.reloadTimelines(ofKind: "SteadyGlucose")
+        } catch {
+          stored = FlutterError(code: "glance_store", message: "\(error)", details: nil)
+        }
+        Task { @MainActor in
+          await LiveGlanceActivity.update(json)
+          result(stored)
+        }
+      case ("liveSupport", _):
+        result(LiveGlanceActivity.support())
+      case ("liveShow", let json as String):
+        Task { @MainActor in
+          do {
+            try await LiveGlanceActivity.show(json)
+            result(nil)
+          } catch {
+            result(FlutterError(code: "live_show", message: "\(error)", details: nil))
+          }
+        }
+      case ("liveEnd", _):
+        Task { @MainActor in
+          await LiveGlanceActivity.end()
+          result(nil)
+        }
+      default:
         result(FlutterMethodNotImplemented)
-        return
-      }
-      do {
-        try SharedGlanceStore.write(json)
-        WidgetCenter.shared.reloadTimelines(ofKind: "SteadyGlucose")
-        result(nil)
-      } catch {
-        result(FlutterError(code: "glance_store", message: "\(error)", details: nil))
       }
     }
   }

@@ -14,7 +14,11 @@
 		32E0DD8613C3A6EFD584829A /* SharedGlanceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E015CB794DAA15433708238 /* SharedGlanceStore.swift */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		433DA91F8EB34A9B6458A131 /* LiveGlanceActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A62AD9C7D7257B0F63FAD70C /* LiveGlanceActivity.swift */; };
+		46EC71A1866F4F40842D2D91 /* LiveGlanceState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82697DA984DD9A5C08FB7FD6 /* LiveGlanceState.swift */; };
 		47A9F3D514AEFEDFF35C9F80 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 21D0AE78B2192E79CDC4AA8D /* WidgetKit.framework */; };
+		4E05AB63DC594476FA39A19D /* LiveGlanceAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00FB0D8FA99A96BB534AA29 /* LiveGlanceAttributes.swift */; };
+		5CA46DA84A90C53C24A63BF1 /* GlanceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB29211D204CD46FFC367497 /* GlanceModel.swift */; };
 		5E7EAD1A2F1C000100A1B2C3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5E7EAD192F1C000100A1B2C3 /* PrivacyInfo.xcprivacy */; };
 		6D0BE030A3C2EE9DE62C9B8B /* SharedGlanceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E015CB794DAA15433708238 /* SharedGlanceStore.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
@@ -24,7 +28,11 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		99A10B447E893CDCB8F84BBC /* LiveGlanceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DF9D9F2ABA1B9C329E79972 /* LiveGlanceViews.swift */; };
+		A70AA36565E5A483C9AAA43B /* LiveGlanceWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 800BCE58051540AF85E2FABC /* LiveGlanceWidget.swift */; };
+		CCC5062535B33B4E346E1305 /* LiveGlanceAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00FB0D8FA99A96BB534AA29 /* LiveGlanceAttributes.swift */; };
 		D34C1BC31B42AC3B06320453 /* SteadyWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD08E2BDB69926CFAE794320 /* SteadyWidgets.swift */; };
+		DBB05420C9EC6F5ED8A04417 /* LiveGlanceState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82697DA984DD9A5C08FB7FD6 /* LiveGlanceState.swift */; };
 		E36BFFE216FC7E4C00E7E50B /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF65882A886C594BCFAB15F8 /* SwiftUI.framework */; };
 /* End PBXBuildFile section */
 
@@ -74,6 +82,7 @@
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		1C03F710C1AFF0F68DB1EEB0 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		21D0AE78B2192E79CDC4AA8D /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		2DF9D9F2ABA1B9C329E79972 /* LiveGlanceViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveGlanceViews.swift; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
@@ -84,6 +93,8 @@
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7DAD38D678A9103C628D300A /* GlanceViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GlanceViews.swift; sourceTree = "<group>"; };
+		800BCE58051540AF85E2FABC /* LiveGlanceWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveGlanceWidget.swift; sourceTree = "<group>"; };
+		82697DA984DD9A5C08FB7FD6 /* LiveGlanceState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveGlanceState.swift; sourceTree = "<group>"; };
 		8B0EE0C79C958525710B0589 /* SteadyWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SteadyWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		8E015CB794DAA15433708238 /* SharedGlanceStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SharedGlanceStore.swift; sourceTree = "<group>"; };
 		95744B2F3A3223F5714535A4 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
@@ -94,10 +105,12 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A62AD9C7D7257B0F63FAD70C /* LiveGlanceActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveGlanceActivity.swift; sourceTree = "<group>"; };
 		AD08E2BDB69926CFAE794320 /* SteadyWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SteadyWidgets.swift; sourceTree = "<group>"; };
 		AF65882A886C594BCFAB15F8 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		B5E597EED246C53976592AE9 /* SteadyWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = SteadyWidgets.entitlements; sourceTree = "<group>"; };
 		BB29211D204CD46FFC367497 /* GlanceModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GlanceModel.swift; sourceTree = "<group>"; };
+		D00FB0D8FA99A96BB534AA29 /* LiveGlanceAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveGlanceAttributes.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -131,6 +144,10 @@
 				1C03F710C1AFF0F68DB1EEB0 /* Info.plist */,
 				B5E597EED246C53976592AE9 /* SteadyWidgets.entitlements */,
 				8E015CB794DAA15433708238 /* SharedGlanceStore.swift */,
+				82697DA984DD9A5C08FB7FD6 /* LiveGlanceState.swift */,
+				D00FB0D8FA99A96BB534AA29 /* LiveGlanceAttributes.swift */,
+				2DF9D9F2ABA1B9C329E79972 /* LiveGlanceViews.swift */,
+				800BCE58051540AF85E2FABC /* LiveGlanceWidget.swift */,
 			);
 			name = SteadyWidgets;
 			path = SteadyWidgets;
@@ -201,6 +218,7 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
+				A62AD9C7D7257B0F63FAD70C /* LiveGlanceActivity.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -393,6 +411,10 @@
 				957664A75EFA4462A34FA9D0 /* GlanceModel.swift in Sources */,
 				19ED0DFD09EE94B41392091C /* GlanceViews.swift in Sources */,
 				32E0DD8613C3A6EFD584829A /* SharedGlanceStore.swift in Sources */,
+				DBB05420C9EC6F5ED8A04417 /* LiveGlanceState.swift in Sources */,
+				4E05AB63DC594476FA39A19D /* LiveGlanceAttributes.swift in Sources */,
+				99A10B447E893CDCB8F84BBC /* LiveGlanceViews.swift in Sources */,
+				A70AA36565E5A483C9AAA43B /* LiveGlanceWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -412,6 +434,10 @@
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				6D0BE030A3C2EE9DE62C9B8B /* SharedGlanceStore.swift in Sources */,
+				46EC71A1866F4F40842D2D91 /* LiveGlanceState.swift in Sources */,
+				CCC5062535B33B4E346E1305 /* LiveGlanceAttributes.swift in Sources */,
+				5CA46DA84A90C53C24A63BF1 /* GlanceModel.swift in Sources */,
+				433DA91F8EB34A9B6458A131 /* LiveGlanceActivity.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

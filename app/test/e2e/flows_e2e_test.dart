@@ -56,6 +56,10 @@ void main() {
     'widgets update in the background',
     onPhone(widgetsUpdateInBackground),
   );
+  testWidgets(
+    'live reading follows Settings',
+    onPhone(liveReadingFollowsSettings),
+  );
   testWidgets('save glucose to Apple Health', onPhone(saveGlucoseToHealth));
 }
 

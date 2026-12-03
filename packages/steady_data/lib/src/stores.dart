@@ -203,6 +203,7 @@ final class SqlSettingsStore implements SettingsStore {
     'disclaimerAccepted': s.disclaimerAccepted,
     'onboardingComplete': s.onboardingComplete,
     'chartHintSeen': s.chartHintSeen,
+    'liveActivity': s.liveActivity,
   };
 
   static AppSettings decodeSettings(Map<String, Object?> json) {
@@ -220,6 +221,7 @@ final class SqlSettingsStore implements SettingsStore {
       onboardingComplete:
           json['onboardingComplete'] as bool? ?? d.onboardingComplete,
       chartHintSeen: json['chartHintSeen'] as bool? ?? d.chartHintSeen,
+      liveActivity: json['liveActivity'] as bool? ?? d.liveActivity,
     );
   }
 }

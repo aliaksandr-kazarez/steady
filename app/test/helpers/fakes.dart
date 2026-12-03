@@ -27,6 +27,7 @@ AppDependencies fakeDependencies({
   WorkoutImportStore? glucoseExport,
   Uri? healthAccessUrl,
   LicenseLoader? licenses,
+  LiveActivityHost? liveActivity,
 }) => e2eDependencies(
   settings: settings,
   now: now,
@@ -44,6 +45,7 @@ AppDependencies fakeDependencies({
   glucoseExport: glucoseExport,
   healthAccessUrl: healthAccessUrl,
   licenses: licenses,
+  liveActivity: liveActivity,
 );
 
 /// Settings of someone past onboarding with sample data connected.

@@ -403,6 +403,7 @@ void settingsStoreContract({
       activeSource: SourceId.health,
       disclaimerAccepted: true,
       onboardingComplete: true,
+      liveActivity: true,
     );
 
     test('reads defaults before anything is written', () async {

@@ -171,6 +171,19 @@ void main() {
       await tester.unmountApp();
     });
 
+    testWidgets('settings: live reading on the Lock Screen', (tester) async {
+      await usePhoneSurface(tester);
+      await tester.pumpSteadyApp(
+        dependencies: fakeDependencies(
+          settings: onboarded.copyWith(liveActivity: true),
+          liveActivity: RecordingLiveActivityHost(),
+        ),
+      );
+      await tester.tapKey('tab.settings');
+      await shot(tester, 'settings_live_activity');
+      await tester.unmountApp();
+    });
+
     testWidgets('settings: saving glucose to Apple Health', (tester) async {
       await useTallSurface(tester);
       await tester.pumpSteadyApp(

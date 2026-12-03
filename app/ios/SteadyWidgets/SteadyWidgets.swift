@@ -9,6 +9,9 @@ import WidgetKit
 struct SteadyWidgets: WidgetBundle {
   var body: some Widget {
     GlucoseWidget()
+    if #available(iOSApplicationExtension 16.2, *) {
+      LiveGlanceWidget()
+    }
   }
 }
 

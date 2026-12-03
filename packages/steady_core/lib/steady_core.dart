@@ -43,6 +43,7 @@ export 'src/ports/activity_source.dart';
 export 'src/ports/glance_publisher.dart';
 export 'src/ports/glucose_export_target.dart';
 export 'src/ports/glucose_source.dart';
+export 'src/ports/live_activity_host.dart';
 export 'src/ports/repositories.dart';
 export 'src/ports/setup_flow.dart';
 export 'src/ports/sleep_source.dart';

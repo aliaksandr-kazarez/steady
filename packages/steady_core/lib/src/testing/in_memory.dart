@@ -12,6 +12,7 @@ import '../model/sync_state.dart';
 import '../model/time_range.dart';
 import '../model/workout.dart';
 import '../ports/glance_publisher.dart';
+import '../ports/live_activity_host.dart';
 import '../ports/repositories.dart';
 import '../series/glucose_series.dart';
 import '../util/latest.dart';
@@ -337,6 +338,39 @@ final class RecordingGlancePublisher implements GlancePublisher {
   @override
   Future<void> publish(GlanceSnapshot snapshot) async =>
       published.add(snapshot);
+}
+
+/// A [LiveActivityHost] that records what it was asked to do.
+final class RecordingLiveActivityHost implements LiveActivityHost {
+  RecordingLiveActivityHost({this.supported = LiveActivitySupport.available});
+
+  LiveActivitySupport supported;
+
+  /// Every call in order: `show <value>` or `end`.
+  final calls = <String>[];
+
+  /// The snapshot the view shows now, or null when it is not running.
+  GlanceSnapshot? showing;
+
+  /// When set, [show] throws it (the system refused to start the view).
+  Object? showError;
+
+  @override
+  Future<LiveActivitySupport> support() async => supported;
+
+  @override
+  Future<void> show(GlanceSnapshot snapshot) async {
+    final error = showError;
+    if (error != null) throw error;
+    calls.add('show ${snapshot.valueText}');
+    showing = snapshot;
+  }
+
+  @override
+  Future<void> end() async {
+    calls.add('end');
+    showing = null;
+  }
 }
 
 final class InMemoryWorkoutImportStore implements WorkoutImportStore {

@@ -192,6 +192,12 @@ StatefulShellBranch _settings(AppDependencies deps, SourcesCubit sources) =>
                     ),
                   ),
                   BlocProvider(
+                    create: (_) => LiveActivityCubit(
+                      settings: deps.settings,
+                      host: deps.liveActivityHost,
+                    ),
+                  ),
+                  BlocProvider(
                     create: (_) => GlucoseExportCubit(
                       exporter: deps.glucoseExporter,
                       store: deps.glucoseExport,
