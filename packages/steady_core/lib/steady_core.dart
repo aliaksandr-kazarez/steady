@@ -10,6 +10,7 @@ library;
 export 'src/chart/plot_series.dart';
 export 'src/chart/plot_series_builder.dart';
 export 'src/clock.dart';
+export 'src/flags/feature_flags.dart';
 export 'src/ids.dart';
 export 'src/insights/build_insights.dart';
 export 'src/insights/insight.dart';

@@ -36,6 +36,8 @@ AppDependencies e2eDependencies({
   LicenseLoader? licenses,
   GlancePublisher? glance,
   LiveActivityHost? liveActivity,
+  FeatureFlags? flags,
+  FeatureFlagStore? flagStore,
 }) {
   final fake = clock ?? FakeClock(now ?? e2eNow);
   final demo = DemoGlucoseSource(
@@ -79,6 +81,8 @@ AppDependencies e2eDependencies({
     uiTick: null,
     glance: glance ?? const NoopGlancePublisher(),
     liveActivityHost: liveActivity ?? const NoLiveActivityHost(),
+    flags: flags,
+    flagStore: flagStore,
   );
 }
 

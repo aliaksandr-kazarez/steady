@@ -10,6 +10,7 @@ export 'src/copy/templates.dart';
 export 'src/copy/wording.dart';
 export 'src/diagnostics/diagnostics_cubit.dart';
 export 'src/diagnostics/diagnostics_log.dart';
+export 'src/flags/feature_flags_cubit.dart';
 export 'src/glance/glance_composer.dart';
 export 'src/glance/glance_feed.dart';
 export 'src/glance/live_activity.dart';

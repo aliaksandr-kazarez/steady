@@ -26,6 +26,9 @@ abstract final class Routes {
   static String sourceSetup(String sourceId) =>
       '/settings/sources/setup/$sourceId';
   static const diagnostics = '/settings/diagnostics';
+
+  /// Test builds only.
+  static const featureFlags = '/settings/flags';
   static const library = '/settings/library';
   static const about = '/settings/library/about';
   static const methodology = '/settings/library/methodology';

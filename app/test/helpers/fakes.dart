@@ -28,6 +28,8 @@ AppDependencies fakeDependencies({
   Uri? healthAccessUrl,
   LicenseLoader? licenses,
   LiveActivityHost? liveActivity,
+  FeatureFlags? flags,
+  FeatureFlagStore? flagStore,
 }) => e2eDependencies(
   settings: settings,
   now: now,
@@ -46,6 +48,8 @@ AppDependencies fakeDependencies({
   healthAccessUrl: healthAccessUrl,
   licenses: licenses,
   liveActivity: liveActivity,
+  flags: flags,
+  flagStore: flagStore,
 );
 
 /// Settings of someone past onboarding with sample data connected.

@@ -135,6 +135,21 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ],
             ),
+            if (AppScope.of(context).flags.editable) ...[
+              SizedBox(height: t.space.xxl),
+              GroupedSection(
+                header: FeatureFlagsCopy.settingsHeader,
+                footer: FeatureFlagsCopy.settingsFooter,
+                children: [
+                  GroupedRow(
+                    key: const Key('settings.flags'),
+                    title: FeatureFlagsCopy.title,
+                    trailing: const GroupedChevron(),
+                    onTap: () => context.push(Routes.featureFlags),
+                  ),
+                ],
+              ),
+            ],
           ],
         );
       },

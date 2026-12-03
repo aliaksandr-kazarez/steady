@@ -10,6 +10,7 @@ import 'package:steady_features/steady_features.dart';
 
 import 'flows/insights_flows.dart';
 import 'flows/learn_flows.dart';
+import 'flows/feature_flags_flow.dart';
 import 'flows/glucose_export_flow.dart';
 import 'flows/health_source_flow.dart';
 import 'flows/librelinkup_flow.dart';
@@ -75,6 +76,7 @@ void main() {
   testWidgets('live reading follows Settings', liveReadingFollowsSettings);
   testWidgets('save glucose to Apple Health', saveGlucoseToHealth);
   test('connect Apple Health', healthSourceFlow);
+  testWidgets('switch feature flags', switchFeatureFlags);
   testWidgets('connect LibreLinkUp', connectLibreLinkUp);
 
   // Device only: the real plugin answers on this phone or emulator. No

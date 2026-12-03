@@ -68,7 +68,11 @@ class AppDependencies {
     ShippedSoftware? shipped,
     this.glance = const NoopGlancePublisher(),
     this.liveActivityHost = const NoLiveActivityHost(),
-  }) : _loadLicenses = licenses ?? registryLicenses,
+    FeatureFlags? flags,
+    FeatureFlagStore? flagStore,
+  }) : flags = flags ?? FeatureFlags.store(),
+       flagStore = flagStore ?? KeyValueFeatureFlagStore(InMemorySecretStore()),
+       _loadLicenses = licenses ?? registryLicenses,
        shipped = shipped ?? shippedSoftware(),
        content = content ?? bundledContent(),
        reads = reads ?? InMemoryReadProgressStore(),
@@ -141,13 +145,27 @@ class AppDependencies {
     final steps = health == null
         ? null
         : HealthStepsSource(gateway: health.gateway);
-    // LibreLinkUp is offered unless the build hides it (see
-    // [offerLibreLinkUp]); a phone already connected to it keeps it.
+    // Feature flags: this build's defaults, plus the switches saved on
+    // the phone in a test build (Settings > Feature flags).
+    final flagStore = KeyValueFeatureFlagStore(
+      support == null
+          ? InMemorySecretStore()
+          : FileKeyValueStore(File('${support.path}/feature_flags.json')),
+    );
+    final flags = FeatureFlags(
+      profile: buildProfile,
+      overrides: buildProfile == BuildProfile.test
+          ? await flagStore.read()
+          : const {},
+    );
+    log.add('flags', describeFlags(flags));
+    // LibreLinkUp is offered when its flag is on; a phone already
+    // connected to it keeps it either way.
     final active = await storage.settings.read().then(
       (s) => s.activeSource,
       onError: (_) => null,
     );
-    final libreLinkUp = offerLibreLinkUp || active == SourceId.libreLinkUp
+    final libreLinkUp = offerLibreLinkUp(flags, active)
         ? await _libreLinkUpSource(clock, log)
         : null;
     return AppDependencies(
@@ -185,6 +203,8 @@ class AppDependencies {
       onDispose: storage.close,
       glance: _platformGlance(),
       liveActivityHost: _platformLiveActivity(),
+      flags: flags,
+      flagStore: flagStore,
     );
   }
 
@@ -323,6 +343,13 @@ class AppDependencies {
 
   /// The live glucose view on the Lock Screen and in the Dynamic Island.
   final LiveActivityHost liveActivityHost;
+
+  /// Which features are on in this run of the app. Store defaults unless
+  /// given (tests, demo mode).
+  final FeatureFlags flags;
+
+  /// Where a test build keeps the switches from Settings > Feature flags.
+  final FeatureFlagStore flagStore;
 
   /// Shows or ends the live view as the person's switch in Settings says.
   late final LiveActivityKeeper liveActivity = LiveActivityKeeper(
@@ -634,13 +661,32 @@ Future<LibreLinkUpSource> _libreLinkUpSource(
   return source;
 }
 
-/// Whether new setups can pick LibreLinkUp. Off by default until it has
-/// been tried with a real sensor; `--dart-define=STEADY_LIBRELINKUP=true`
-/// offers it (a phone already connected to it keeps it either way).
-const offerLibreLinkUp = bool.fromEnvironment(
-  'STEADY_LIBRELINKUP',
-  defaultValue: false,
-);
+/// What this build is for: `--dart-define=STEADY_PROFILE=test` for
+/// TestFlight builds, `store` for the builds sent to App Review. Without
+/// the define a release build is a store build and a debug build
+/// (`flutter run`) a test build, so a forgotten define never shows test
+/// features to App Review.
+BuildProfile get buildProfile => _profileDefine.isEmpty
+    ? (kReleaseMode ? BuildProfile.store : BuildProfile.test)
+    : BuildProfile.parse(_profileDefine);
+
+const _profileDefine = String.fromEnvironment('STEADY_PROFILE');
+
+/// Whether LibreLinkUp is in the source list: when its flag is on, or
+/// when the phone is already connected to it.
+bool offerLibreLinkUp(FeatureFlags flags, SourceId? active) =>
+    flags.isOn(SteadyFlags.libreLinkUp) || active == SourceId.libreLinkUp;
+
+/// One line for the diagnostics log, e.g.
+/// `test build: librelinkup=on (changed)`.
+String describeFlags(FeatureFlags flags) {
+  final parts = [
+    for (final f in flags.flags)
+      '${f.key}=${f.builtIn ? (flags.isOn(f) ? 'on' : 'off') : 'not built'}'
+          '${flags.isOverridden(f) ? ' (changed)' : ''}',
+  ];
+  return '${flags.profile.name} build: ${parts.join(', ')}';
+}
 
 /// How LibreLinkUp is offered in the source list.
 SourceOption libreLinkUpOption(LibreLinkUpSource source) => SourceOption(

@@ -171,6 +171,25 @@ void main() {
       await tester.unmountApp();
     });
 
+    testWidgets('test build: feature flags', (tester) async {
+      await useTallSurface(tester);
+      final store = KeyValueFeatureFlagStore(InMemorySecretStore());
+      await tester.pumpSteadyApp(
+        dependencies: fakeDependencies(
+          settings: onboarded,
+          flags: FeatureFlags(profile: BuildProfile.test),
+          flagStore: store,
+        ),
+      );
+      await tester.tapKey('tab.settings');
+      await shot(tester, 'settings_test_build');
+      await tester.tapKey('settings.flags');
+      await shot(tester, 'feature_flags');
+      await tester.tapKey('flags.librelinkup');
+      await shot(tester, 'feature_flags_changed');
+      await tester.unmountApp();
+    });
+
     testWidgets('settings: live reading on the Lock Screen', (tester) async {
       await usePhoneSurface(tester);
       await tester.pumpSteadyApp(
