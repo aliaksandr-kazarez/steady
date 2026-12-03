@@ -1,0 +1,39 @@
+{
+  "_comment": "Safety and shape rules for snacks.json. The publishing check (tool/validate_snacks.py) and the app (steady_data content_rules.dart, which a test keeps equal to this file) both apply them.",
+  "topics": [
+    "appointments",
+    "basics",
+    "cgm",
+    "food",
+    "highs",
+    "lows",
+    "movement",
+    "sleep",
+    "stress"
+  ],
+  "triggers": [
+    "after_meal_spike",
+    "first_week",
+    "high_time_in_range",
+    "high_variability",
+    "low_reading",
+    "no_data",
+    "overnight_high",
+    "overnight_low",
+    "post_walk",
+    "weekly_summary"
+  ],
+  "sourceUrl": "^https://[a-z0-9.-]+\\.(gov)/\\S*$",
+  "forbidden": "\\b(cure[sd]?|treat(s|ed|ing|ment|ments)?|diagnos\\w*|prescri\\w*|dos(e|es|ed|ing|age|ages)|miracle|detox\\w*|guarantee\\w*|bad|cheat\\w*|junk|clean eating|must|should|never|always)\\b",
+  "conditions": "\\b(diabet\\w*|prediabet\\w*|type [12]|a1c|hba1c|insulin\\w*|hypoglyc\\w*|hyperglyc\\w*|disease\\w*|patients?)\\b",
+  "bodyWords": [
+    35,
+    90
+  ],
+  "titleMaxChars": 50,
+  "takeawayMaxWords": 20,
+  "snackCount": [
+    30,
+    40
+  ]
+}

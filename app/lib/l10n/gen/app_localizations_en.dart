@@ -241,6 +241,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Short reads about glucose. Steady also offers one where it fits what your day shows.';
 
   @override
+  String get settingsOnlineReads => 'Get new reads online';
+
+  @override
+  String get settingsOnlineReadsFooter =>
+      'Short reads about glucose. Steady also offers one where it fits what your day shows. Once a day it checks its website for new reads. The check sends nothing about you or your data.';
+
+  @override
   String get settingsHelpHeader => 'Help';
 
   @override

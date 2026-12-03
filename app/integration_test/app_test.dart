@@ -29,6 +29,7 @@ void main() {
   testWidgets('first run to Home', firstRunToHome);
   testWidgets('switch units', switchUnits);
   testWidgets('help pages', helpPages);
+  testWidgets('new reads from the site', newReadsFromTheSite);
   // The app's license screen reads LicenseRegistry, which the engine fills
   // from the bundled NOTICES.Z. Test bindings never load it, so read the
   // file the build ships directly.

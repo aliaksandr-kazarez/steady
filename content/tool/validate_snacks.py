@@ -10,28 +10,25 @@ import re
 import sys
 from pathlib import Path
 
-TOPICS = {"basics", "cgm", "food", "movement", "sleep", "stress",
-          "highs", "lows", "appointments"}
-TRIGGERS = {"first_week", "after_meal_spike", "post_walk", "overnight_high",
-            "overnight_low", "high_variability", "high_time_in_range",
-            "low_reading", "weekly_summary", "no_data"}
+# The lists and limits live in ../rules.json, shared with the app, which
+# applies the same safety rules to reads it downloads (content_rules.dart in
+# steady_data; a test there keeps it equal to the file).
+RULES = json.loads((Path(__file__).resolve().parent.parent / "rules.json")
+                   .read_text(encoding="utf-8"))
+TOPICS = set(RULES["topics"])
+TRIGGERS = set(RULES["triggers"])
 ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-URL_RE = re.compile(r"^https://[a-z0-9.-]+\.(gov)/\S*$")
-BODY_WORDS = (35, 90)
-TITLE_MAX_CHARS = 50
-TAKEAWAY_MAX_WORDS = 20
-MIN_SNACKS, MAX_SNACKS = 30, 40
+URL_RE = re.compile(RULES["sourceUrl"])
+BODY_WORDS = tuple(RULES["bodyWords"])
+TITLE_MAX_CHARS = RULES["titleMaxChars"]
+TAKEAWAY_MAX_WORDS = RULES["takeawayMaxWords"]
+MIN_SNACKS, MAX_SNACKS = RULES["snackCount"]
 # Words that make the app sound like it diagnoses, treats or gives dosing advice,
 # or that moralise food.
-FORBIDDEN = re.compile(
-    r"\b(cure[sd]?|treat(s|ed|ing|ment|ments)?|diagnos\w*|prescri\w*|"
-    r"dos(e|es|ed|ing|age|ages)|miracle|detox\w*|guarantee\w*|bad|"
-    r"cheat\w*|junk|clean eating|must|should|never|always)\b", re.I)
+FORBIDDEN = re.compile(RULES["forbidden"], re.I)
 # Steady is a lifestyle app, not a medical device: reads never name a
 # condition, and neither do the titles of the pages they cite.
-CONDITIONS = re.compile(
-    r"\b(diabet\w*|prediabet\w*|type [12]|a1c|hba1c|insulin\w*|"
-    r"hypoglyc\w*|hyperglyc\w*|disease\w*|patients?)\b", re.I)
+CONDITIONS = re.compile(RULES["conditions"], re.I)
 
 # Reads explain; they do not tell the person what to do. A sentence may not
 # open with a command ("Ask your care team", "Check drinks", "Do not wait"),
@@ -71,6 +68,9 @@ def validate(data):
     sources = data.get("sources", {})
     if data.get("schemaVersion") != 1:
         errors.append("schemaVersion must be 1")
+    cv = data.get("contentVersion")
+    if not isinstance(cv, int) or isinstance(cv, bool) or cv < 1:
+        errors.append("contentVersion must be a whole number of at least 1")
     for sid, s in sources.items():
         if set(s) != {"name", "title", "url"}:
             errors.append(f"source {sid}: keys must be name, title, url")

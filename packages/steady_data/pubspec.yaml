@@ -10,6 +10,8 @@ environment:
 dependencies:
   drift: ^2.35.4
   sqlite3: ^3.9.2
+  cryptography: ^2.9.0
+  http: ^1.6.0
   steady_core:
     path: ../steady_core
 dev_dependencies:

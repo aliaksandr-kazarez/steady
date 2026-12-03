@@ -520,6 +520,18 @@ abstract class AppLocalizations {
   /// **'Short reads about glucose. Steady also offers one where it fits what your day shows.'**
   String get settingsLibraryFooter;
 
+  /// No description provided for @settingsOnlineReads.
+  ///
+  /// In en, this message translates to:
+  /// **'Get new reads online'**
+  String get settingsOnlineReads;
+
+  /// No description provided for @settingsOnlineReadsFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Short reads about glucose. Steady also offers one where it fits what your day shows. Once a day it checks its website for new reads. The check sends nothing about you or your data.'**
+  String get settingsOnlineReadsFooter;
+
   /// No description provided for @settingsHelpHeader.
   ///
   /// In en, this message translates to:

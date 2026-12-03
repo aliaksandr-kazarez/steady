@@ -94,6 +94,12 @@ final class SettingsCubit extends Cubit<SettingsState> {
     );
   }
 
+  /// Turns fetching newer Learn reads on or off.
+  Future<void> setOnlineReads(bool on) async {
+    final s = await store.read();
+    await store.write(s.copyWith(onlineReads: on));
+  }
+
   Future<void> resetTargetRange() => choosePreset(RangePreset.standard);
 
   @override

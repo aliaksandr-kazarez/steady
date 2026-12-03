@@ -1,6 +1,16 @@
+import 'dart:convert';
+
+import 'package:cryptography/dart.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:steady/app/content.dart' show loadBundledSnacks;
 import 'package:steady_core/steady_core.dart';
+import 'package:steady_core/testing.dart' show FakeClock, InMemorySecretStore;
+import 'package:steady_data/steady_data.dart'
+    show ContentUpdater, ContentVerifier, UpdatableContentRepository;
 import 'package:steady_features/steady_features.dart' show SteadyGuide;
 import 'package:steady_ui/steady_ui.dart' show ReadRow;
 
@@ -141,5 +151,71 @@ Future<void> aboutSteadyInLibrary(WidgetTester tester) async {
     find.byKey(const Key('library.read.steady.methodology')),
     findsOneWidget,
   );
+  await endApp(tester);
+}
+
+/// New reads from the site: on start the app fetches newer signed reads,
+/// and the Library shows them. Turning "Get new reads online" off in
+/// Settings stops the checks.
+Future<void> newReadsFromTheSite(WidgetTester tester) async {
+  final signer = await DartEd25519().newKeyPairFromSeed(List.filled(32, 3));
+  final signerHex = (await signer.extractPublicKey()).bytes
+      .map((b) => b.toRadixString(16).padLeft(2, '0'))
+      .join();
+  final bundled = await loadBundledSnacks();
+  final newer = jsonDecode(bundled) as Map<String, Object?>;
+  final shippedVersion = newer['contentVersion']! as int;
+  newer['contentVersion'] = shippedVersion + 1;
+  final first = (newer['snacks']! as List).first as Map<String, Object?>;
+  const newTitle = 'A read from the site';
+  first['title'] = newTitle;
+  final published = jsonEncode(newer);
+  final sig = base64.encode(
+    (await DartEd25519().sign(utf8.encode(published), keyPair: signer)).bytes,
+  );
+  final asked = <Uri>[];
+  final site = MockClient((req) async {
+    asked.add(req.url);
+    return http.Response.bytes(
+      utf8.encode(req.url.path.endsWith('.sig') ? sig : published),
+      200,
+    );
+  });
+  final clock = FakeClock(e2eNow);
+  final content = UpdatableContentRepository(
+    bundled: loadBundledSnacks,
+    cache: InMemorySecretStore(),
+    verifier: ContentVerifier([signerHex]),
+  );
+  final deps = e2eDependencies(
+    settings: _onboarded,
+    clock: clock,
+    content: content,
+    contentUpdater: ContentUpdater(
+      client: site,
+      repository: content,
+      clock: clock.call,
+    ),
+  );
+  await startApp(tester, deps);
+  expect(asked, hasLength(2));
+  expect(await content.version(), shippedVersion + 1);
+
+  await tapKey(tester, 'tab.settings');
+  await tapKey(tester, 'settings.library');
+  final row = find.text(newTitle);
+  await reveal(tester, row);
+  expect(row, findsOneWidget);
+  await tapKey(tester, 'page.back');
+
+  // Off: a day later, nothing is asked any more.
+  final online = find.byKey(const Key('settings.onlineReads'));
+  await reveal(tester, online);
+  expect(tester.widget<CupertinoSwitch>(online).value, isTrue);
+  await tapKey(tester, 'settings.onlineReads');
+  expect((await deps.settings.read()).onlineReads, isFalse);
+  clock.advance(const Duration(days: 2));
+  await deps.updateContent();
+  expect(asked, hasLength(2));
   await endApp(tester);
 }

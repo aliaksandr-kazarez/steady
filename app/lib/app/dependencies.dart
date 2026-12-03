@@ -45,6 +45,7 @@ class AppDependencies {
     required this.activity,
     required this.syncState,
     ContentRepository? content,
+    this.contentUpdater,
     ReadProgressStore? reads,
     this.workouts,
     WorkoutImportStore? workoutImport,
@@ -124,6 +125,12 @@ class AppDependencies {
       log.add('storage', 'could not open the database, using memory: $e');
       storage = await SteadyStorage.inMemory();
     }
+    final content = support == null
+        ? null
+        : updatableContent(
+            File('${support.path}/content_cache.json'),
+            log: (m) => log.add('reads', m),
+          );
     final health = await _healthSource(clock, support, log);
     final workouts = health == null
         ? null
@@ -151,6 +158,10 @@ class AppDependencies {
       logs: storage.logs,
       activity: storage.activity,
       syncState: storage.syncState,
+      content: content,
+      contentUpdater: content == null
+          ? null
+          : ContentUpdater(repository: content, clock: clock),
       reads: storage.reads,
       workouts: workouts,
       workoutImport: storage.workoutImport,
@@ -220,8 +231,12 @@ class AppDependencies {
   final ActivityRepository activity;
   final SyncStateStore syncState;
 
-  /// The bundled Learn snacks.
+  /// The Learn reads: bundled, or newer signed ones from the site.
   final ContentRepository content;
+
+  /// Fetches newer Learn reads when the person allows it; null in demo
+  /// mode and tests, which never touch the network.
+  final ContentUpdater? contentUpdater;
 
   final LicenseLoader _loadLicenses;
 
@@ -416,12 +431,14 @@ class AppDependencies {
     unawaited(importWorkouts());
     unawaited(importSleep());
     unawaited(importSteps());
+    unawaited(updateContent());
   }
 
   /// Fetches the active source, new workouts, sleep and steps again, e.g.
   /// on resume.
   Future<void> refresh() async {
     unawaited(liveActivity.resumed());
+    unawaited(updateContent());
     await Future.wait([
       _sync.refresh(),
       importWorkouts(),
@@ -447,6 +464,21 @@ class AppDependencies {
       );
     } on Object catch (e) {
       log.add('export', 'save failed: $e');
+    }
+  }
+
+  /// Checks the site for newer Learn reads when the person allows it (at
+  /// most once a day); what happened goes to the log.
+  Future<void> updateContent() async {
+    final updater = contentUpdater;
+    if (updater == null) return;
+    try {
+      if (!(await settings.read()).onlineReads) return;
+      final r = await updater.run();
+      if (r.outcome == ContentUpdateOutcome.tooSoon) return;
+      log.add('reads', 'update: $r');
+    } on Object catch (e) {
+      log.add('reads', 'update failed: $e');
     }
   }
 

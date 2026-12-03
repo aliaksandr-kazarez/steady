@@ -3,7 +3,10 @@
 /// [SteadyStorage] in its composition root.
 library;
 
+export 'src/content_check.dart';
 export 'src/content_repository.dart';
+export 'src/content_rules.dart';
+export 'src/remote_content.dart';
 export 'src/database.dart' show SteadyDatabase;
 export 'src/glucose_repository.dart';
 export 'src/log_repository.dart';

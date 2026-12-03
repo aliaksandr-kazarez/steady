@@ -3,6 +3,7 @@ import 'package:steady/app/content.dart';
 import 'package:steady/app/dependencies.dart';
 import 'package:steady_core/steady_core.dart';
 import 'package:steady_core/testing.dart';
+import 'package:steady_data/steady_data.dart' show ContentUpdater;
 import 'package:steady_features/steady_features.dart';
 
 /// A fixed moment every flow runs at.
@@ -22,6 +23,7 @@ AppDependencies e2eDependencies({
   FakeClock? clock,
   List<LogEntry> logs = const [],
   ContentRepository? content,
+  ContentUpdater? contentUpdater,
   ReadProgressStore? reads,
   UrlOpener? openUrl,
   WorkoutSource? workouts,
@@ -62,6 +64,7 @@ AppDependencies e2eDependencies({
     syncState: InMemorySyncStateStore(),
     syncEvery: null,
     content: content,
+    contentUpdater: contentUpdater,
     reads: reads,
     openUrl: openUrl,
     workouts: workouts,

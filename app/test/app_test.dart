@@ -292,6 +292,7 @@ void main() {
         null,
       ),
     );
+    await useTallSurface(tester);
     final deps = fakeDependencies(settings: onboarded);
     await tester.pumpSteadyApp(dependencies: deps);
     await tester.tapKey('tab.settings');

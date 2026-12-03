@@ -58,6 +58,13 @@ class ValidateSnacks(unittest.TestCase):
         d["sources"]["cdc_sleep"]["url"] = "https://example.com/x"
         self.assertTrue(any("https .gov" in e for e in v.validate(d)))
 
+    def test_content_version_is_required(self):
+        d = copy.deepcopy(DATA)
+        del d["contentVersion"]
+        self.assertTrue(any("contentVersion" in e for e in v.validate(d)))
+        d["contentVersion"] = 0
+        self.assertTrue(any("contentVersion" in e for e in v.validate(d)))
+
     def test_daily_pool_and_triggers(self):
         self.assertGreaterEqual(len(DATA["snacks"]), 30)
         covered = {t for s in DATA["snacks"] for t in s["triggers"]}

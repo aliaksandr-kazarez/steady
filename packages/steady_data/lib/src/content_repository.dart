@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:steady_core/steady_core.dart';
 
+import 'content_rules.dart';
+
 /// Thrown when `snacks.json` does not have the expected shape.
 final class ContentFormatException implements Exception {
   const ContentFormatException(this.message);
@@ -10,8 +12,12 @@ final class ContentFormatException implements Exception {
   String toString() => 'ContentFormatException: $message';
 }
 
-/// Parses the bundled `content/snacks.json` (see `content/README.md`).
-List<Snack> parseSnacks(String json) {
+/// Parses `content/snacks.json` (see `content/README.md`).
+///
+/// With [knownOnly] (downloaded reads), a read whose topic this app does
+/// not know is left out, and triggers it does not know are dropped, so
+/// reads written for a newer app never break an older one.
+List<Snack> parseSnacks(String json, {bool knownOnly = false}) {
   final Object? root;
   try {
     root = jsonDecode(json);
@@ -37,12 +43,29 @@ List<Snack> parseSnacks(String json) {
     );
   });
   final seen = <String>{};
-  return [
+  final all = [
     for (final raw in snacks)
       if (raw is Map<String, Object?>)
         _snack(raw, byId, seen)
       else
         throw const ContentFormatException('each snack must be an object'),
+  ];
+  if (!knownOnly) return all;
+  return [
+    for (final s in all)
+      if (s.topics.every(ContentRules.topics.contains))
+        Snack(
+          id: s.id,
+          title: s.title,
+          body: s.body,
+          takeaway: s.takeaway,
+          topics: s.topics,
+          triggers: [
+            for (final t in s.triggers)
+              if (ContentRules.triggers.contains(t)) t,
+          ],
+          sources: s.sources,
+        ),
   ];
 }
 

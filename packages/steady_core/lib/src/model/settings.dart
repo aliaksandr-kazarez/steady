@@ -16,6 +16,7 @@ final class AppSettings {
     this.onboardingComplete = false,
     this.chartHintSeen = false,
     this.liveActivity = false,
+    this.onlineReads = true,
   });
 
   final GlucoseUnit unit;
@@ -42,6 +43,11 @@ final class AppSettings {
   /// the Dynamic Island.
   final bool liveActivity;
 
+  /// Whether newer Learn reads are fetched from the project's site (at
+  /// most once a day, a plain request that carries nothing about the
+  /// person). Off: only the reads that came with the app.
+  final bool onlineReads;
+
   AppSettings copyWith({
     GlucoseUnit? unit,
     TargetRange? targetRange,
@@ -51,6 +57,7 @@ final class AppSettings {
     bool? onboardingComplete,
     bool? chartHintSeen,
     bool? liveActivity,
+    bool? onlineReads,
   }) => AppSettings(
     unit: unit ?? this.unit,
     targetRange: targetRange ?? this.targetRange,
@@ -60,6 +67,7 @@ final class AppSettings {
     onboardingComplete: onboardingComplete ?? this.onboardingComplete,
     chartHintSeen: chartHintSeen ?? this.chartHintSeen,
     liveActivity: liveActivity ?? this.liveActivity,
+    onlineReads: onlineReads ?? this.onlineReads,
   );
 
   @override
@@ -72,7 +80,8 @@ final class AppSettings {
       other.disclaimerAccepted == disclaimerAccepted &&
       other.onboardingComplete == onboardingComplete &&
       other.chartHintSeen == chartHintSeen &&
-      other.liveActivity == liveActivity;
+      other.liveActivity == liveActivity &&
+      other.onlineReads == onlineReads;
 
   @override
   int get hashCode => Object.hash(
@@ -84,5 +93,6 @@ final class AppSettings {
     onboardingComplete,
     chartHintSeen,
     liveActivity,
+    onlineReads,
   );
 }
