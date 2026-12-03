@@ -1,6 +1,8 @@
 # Publishes site/ (home, privacy policy, support) to GitHub Pages at
-# https://aliaksandr-kazarez.github.io/steady/. The App Store listing and
-# the app's Settings link these pages.
+# https://steady-hq.github.io/steady/. The App Store listing and the app's
+# Settings link these pages. It also publishes the Learn reads and their
+# signature at content/v1/, where the app looks for newer reads (see
+# content/README.md); v1 is the reads' schema version.
 name: Pages
 
 on:
@@ -8,6 +10,8 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'content/snacks.json'
+      - 'content/snacks.json.sig'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -29,6 +33,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Add the Learn reads
+        run: |
+          mkdir -p site/content/v1
+          cp content/snacks.json content/snacks.json.sig site/content/v1/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

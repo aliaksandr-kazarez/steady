@@ -21,6 +21,9 @@ on:
       - '.github/workflows/content-links.yml'
       - '.github/workflows/pages.yml'
       - 'site/**'
+      # The reads reach phones from the site; the next build bundles them.
+      - 'content/snacks.json'
+      - 'content/snacks.json.sig'
   pull_request:
     types: [labeled, synchronize, reopened]
   workflow_dispatch:
