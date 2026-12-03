@@ -16,6 +16,7 @@ dart_pkgs=(
   packages/sources/source_librelinkup
   packages/sources/source_libre3_ble
   tools/import_lint
+  tools/shipped_packages
 )
 flutter_pkgs=(
   packages/steady_ui

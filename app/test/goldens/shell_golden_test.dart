@@ -327,6 +327,17 @@ void main() {
       await tester.unmountApp();
     });
 
+    testWidgets('open source, engine libraries', (tester) async {
+      await open(tester, settings: onboarded);
+      await tester.tapKey('tab.settings');
+      await tester.tapKey('settings.opensource');
+      await tester.tapKey('opensource.engine');
+      await shot(tester, 'open_source_engine');
+      await tester.tapKey('opensource.package.skia');
+      await shot(tester, 'open_source_library');
+      await tester.unmountApp();
+    });
+
     testWidgets('open source, failed', (tester) async {
       await open(
         tester,

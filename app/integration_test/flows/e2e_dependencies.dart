@@ -83,6 +83,8 @@ const _mit =
     'Software without restriction.';
 const _bsd3 =
     'Copyright 2014 The Flutter Authors. All rights reserved.\n\n'
+    '$_bsd3Terms';
+const _bsd3Terms =
     'Redistribution and use in source and binary forms, with or without '
     'modification, are permitted provided that the following conditions are '
     'met: Neither the name of Google Inc. nor the names of its contributors '
@@ -93,10 +95,14 @@ const _apache = 'Apache License\nVersion 2.0, January 2004';
 /// change when a dependency does. The device run also checks the real
 /// registry (`integration_test/app_test.dart`).
 const sampleLicenseNotices = <LicenseNotice>[
-  (packages: ['flutter', 'engine', 'skia'], text: _bsd3),
+  (packages: ['flutter', 'skia'], text: _bsd3),
   (packages: ['bloc', 'flutter_bloc'], text: _mit),
   (packages: ['go_router'], text: _bsd3),
   (packages: ['abseil-cpp'], text: _apache),
+  // A test tool: bundled by the build, not part of the app.
+  (packages: ['mocktail'], text: _mit),
+  // The same terms under another copyright line: shown once.
+  (packages: ['skia'], text: 'Copyright 2011 Google Inc.\n\n$_bsd3Terms'),
   (
     packages: ['sqlite3'],
     text:

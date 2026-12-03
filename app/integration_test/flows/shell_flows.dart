@@ -153,9 +153,9 @@ Future<void> helpPages(WidgetTester tester) async {
   await startApp(tester, deps);
   await tapKey(tester, 'tab.settings');
   await tapKey(tester, 'settings.opensource');
-  expect(find.byKey(const Key('opensource.label')), findsOneWidget);
+  expect(find.byKey(const Key('opensource.list')), findsOneWidget);
   await tapKey(tester, 'opensource.steady');
-  // The first component A to Z, and the text of its license.
+  // The first package A to Z, and the text of its license.
   final first = find.byWidgetPredicate(
     (w) =>
         w.key is ValueKey<String> &&
@@ -165,6 +165,12 @@ Future<void> helpPages(WidgetTester tester) async {
   final key = (tester.widget(first.first).key! as ValueKey<String>).value;
   await tapKey(tester, key);
   expect(find.byKey(const Key('opensource.kind')), findsOneWidget);
+  expect(find.byKey(const Key('opensource.license.0')), findsOneWidget);
+  await tapKey(tester, 'page.back');
+  // The Flutter engine's libraries, one level down.
+  await reveal(tester, find.byKey(const Key('opensource.engine')));
+  await tapKey(tester, 'opensource.engine');
+  expect(find.byKey(const Key('opensource.engineList')), findsOneWidget);
   await tapKey(tester, 'page.back');
   await tapKey(tester, 'page.back');
   await tapKey(tester, 'settings.privacy');

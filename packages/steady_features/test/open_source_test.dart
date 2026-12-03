@@ -1,10 +1,10 @@
 import 'package:steady_features/steady_features.dart';
 import 'package:test/test.dart';
 
-const _mit = '''Copyright (c) 2020 Someone
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
+const _mitTerms = '''Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software...''';
+
+const _mit = 'Copyright (c) 2020 Someone\n\n$_mitTerms';
 
 const _bsd3 = '''Copyright 2014 The Flutter Authors. All rights reserved.
 
@@ -77,77 +77,101 @@ void main() {
     });
   });
 
+  group('mergeNotices', () {
+    test('notices that differ only in copyright lines show the terms once', () {
+      final merged = mergeNotices([
+        'Copyright (c) 2009 Red Hat, Inc.\n\n$_mitTerms',
+        'Copyright (c) 2011 Google, Inc.\n * Copyright (c) 2009 Red Hat, Inc.\n\n$_mitTerms',
+        '  Copyright (c) 2012 Google, Inc.\n\n${_mitTerms.replaceAll(' ', '  ')}',
+      ]);
+      expect(merged, hasLength(1));
+      expect(merged.single.kind, LicenseKind.mit);
+      expect(merged.single.holders, [
+        'Copyright (c) 2009 Red Hat, Inc.',
+        'Copyright (c) 2011 Google, Inc.',
+        'Copyright (c) 2012 Google, Inc.',
+      ]);
+      expect(merged.single.terms, _mitTerms);
+    });
+
+    test('keeps license lines that mention copyright in the terms', () {
+      final merged = mergeNotices([_bsd2]);
+      expect(merged.single.holders, isEmpty);
+      expect(merged.single.terms, contains('retain the above copyright'));
+    });
+
+    test('copyright-only notices go together, after the terms', () {
+      final merged = mergeNotices([
+        'Copyright (C) 2003 IBM and others. All Rights Reserved.',
+        _bsd3,
+        '// Copyright (C) 2016 Unicode, Inc.\nAll rights reserved.',
+      ]);
+      expect(merged.map((m) => m.kind), [LicenseKind.bsd3, LicenseKind.other]);
+      expect(merged.last.terms, isEmpty);
+      expect(merged.last.holders, [
+        'Copyright (C) 2003 IBM and others. All Rights Reserved.',
+        'Copyright (C) 2016 Unicode, Inc.',
+        'All rights reserved.',
+      ]);
+    });
+
+    test('different terms stay apart', () {
+      expect(mergeNotices([_mit, _bsd3, _apache]), hasLength(3));
+    });
+  });
+
   group('OpenSourceCatalog', () {
-    test('lists each component once, A to Z, with its license', () {
+    const shipped = (
+      packages: {'bloc', 'flutter', 'go_router'},
+      resolved: {'bloc', 'flutter', 'go_router', 'mocktail', 'test'},
+    );
+
+    test('lists what ships, A to Z, and leaves out tools', () {
       final c = OpenSourceCatalog.from([
-        (packages: ['skia', 'Flutter'], text: _bsd3),
+        (packages: ['skia', 'flutter'], text: _bsd3),
         (packages: ['bloc'], text: _mit),
         (packages: ['bloc'], text: _mit), // the same notice twice
         (packages: ['abseil-cpp'], text: _apache),
+        (packages: ['mocktail', 'test'], text: _mit), // dev only
         (packages: ['  '], text: _mit), // no name
-      ]);
-      expect(c.packages.map((p) => p.name), [
-        'abseil-cpp',
-        'bloc',
-        'Flutter',
-        'skia',
-      ]);
-      expect(c.total, 4);
+      ], shipped);
+      expect(c.packages.map((p) => p.name), ['bloc', 'flutter']);
+      expect(c.engine.map((p) => p.name), ['abseil-cpp', 'skia']);
       expect(c.byName('bloc')!.kind, LicenseKind.mit);
-      expect(c.byName('bloc')!.texts, hasLength(1));
+      expect(c.byName('bloc')!.licenses, hasLength(1));
+      expect(c.byName('skia')!.kind, LicenseKind.bsd3);
+      expect(c.byName('mocktail'), isNull);
       expect(c.byName('nope'), isNull);
     });
 
-    test('counts components per license, most used first, Other last', () {
+    test('a component with several licenses lists each once', () {
       final c = OpenSourceCatalog.from([
-        (packages: ['a', 'b', 'c'], text: _bsd3),
-        (packages: ['d'], text: 'Custom terms'),
-        (packages: ['e'], text: 'Other custom terms'),
-        (packages: ['f'], text: _mit),
-        (packages: ['g'], text: _apache),
-      ]);
-      expect(c.shares, [
-        (kind: LicenseKind.bsd3, count: 3),
-        // A tie keeps the enum order.
-        (kind: LicenseKind.mit, count: 1),
-        (kind: LicenseKind.apache2, count: 1),
-        (kind: LicenseKind.other, count: 2),
-      ]);
-      expect(c.shares.fold(0, (n, s) => n + s.count), c.total);
-    });
-
-    test('a component with several notices takes the most common one', () {
-      final c = OpenSourceCatalog.from([
-        (packages: ['engine'], text: _bsd3),
-        (packages: ['engine'], text: '$_bsd3\nmore'),
-        (packages: ['engine'], text: _mit),
+        (packages: ['skia'], text: 'Copyright 2001 A\n\n$_bsd3'),
+        (packages: ['skia'], text: 'Copyright 2002 B\n\n$_bsd3'),
+        (packages: ['skia'], text: _mit),
         (packages: ['font'], text: 'Unknown words'),
         (packages: ['font'], text: _apache),
-      ]);
-      final engine = c.byName('engine')!;
-      expect(engine.kind, LicenseKind.bsd3);
-      expect(engine.alsoKinds, [LicenseKind.mit]);
+      ], shipped);
+      final skia = c.byName('skia')!;
+      expect(skia.licenses, hasLength(2));
+      expect(skia.kind, LicenseKind.bsd3);
+      expect(skia.alsoKinds, [LicenseKind.mit]);
       // Known beats unknown.
       expect(c.byName('font')!.kind, LicenseKind.apache2);
-      expect(c.byName('font')!.alsoKinds, [LicenseKind.other]);
+      expect(c.byName('font')!.alsoKinds, isEmpty);
     });
 
     test('nothing to list', () {
-      final c = OpenSourceCatalog.from(const []);
-      expect(c.total, 0);
-      expect(c.shares, isEmpty);
+      final c = OpenSourceCatalog.from(const [], shipped);
+      expect(c.packages, isEmpty);
+      expect(c.engine, isEmpty);
     });
   });
 
   group('OpenSourceCopy', () {
-    test('counts and shares', () {
-      expect(OpenSourceCopy.components(1), '1 component');
-      expect(OpenSourceCopy.components(214), '214 components');
-      expect(OpenSourceCopy.licenses(1), '1 license');
-      expect(OpenSourceCopy.licenses(8), '8 licenses');
-      expect(OpenSourceCopy.percent(1, 3), '33%');
-      expect(OpenSourceCopy.percent(1, 400), '<1%');
-      expect(OpenSourceCopy.percent(0, 0), '0%');
+    test('counts', () {
+      expect(OpenSourceCopy.libraries(1), '1 library');
+      expect(OpenSourceCopy.libraries(68), '68 libraries');
       expect(
         OpenSourceCopy.also([LicenseKind.mit, LicenseKind.zlib]),
         'Also under MIT, zlib',
@@ -155,29 +179,39 @@ void main() {
     });
 
     test('says nothing about a condition', () {
-      for (final s in [OpenSourceCopy.intro, OpenSourceCopy.contentNote]) {
+      for (final s in [
+        OpenSourceCopy.intro,
+        OpenSourceCopy.contentNote,
+        OpenSourceCopy.engineIntro,
+      ]) {
         expect(s.toLowerCase(), isNot(contains('diabet')));
       }
     });
   });
 
   group('OpenSourceCubit', () {
+    const shipped = (packages: {'bloc'}, resolved: {'bloc'});
+
     test('loads the catalog', () async {
       final c = OpenSourceCubit(
         load: () async => [
           (packages: ['bloc'], text: _mit),
         ],
+        shipped: shipped,
       );
       expect(c.state.loaded, isFalse);
       await c.start();
       expect(c.state.loaded, isTrue);
       expect(c.state.failed, isFalse);
-      expect(c.state.catalog!.total, 1);
+      expect(c.state.catalog!.packages, hasLength(1));
       await c.close();
     });
 
     test('a failing registry shows as failed', () async {
-      final c = OpenSourceCubit(load: () async => throw StateError('no'));
+      final c = OpenSourceCubit(
+        load: () async => throw StateError('no'),
+        shipped: shipped,
+      );
       await c.start();
       expect(c.state.failed, isTrue);
       await c.close();

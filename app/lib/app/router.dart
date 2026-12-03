@@ -142,8 +142,19 @@ Widget _library(AppDependencies deps, Widget child) => BlocProvider(
 /// The open-source page and a component's license; the notices are read
 /// once per app run (see [AppDependencies.licenses]).
 Widget _openSource(AppDependencies deps, Widget child) => BlocProvider(
-  create: (_) => OpenSourceCubit(load: deps.licenses)..start(),
+  create: (_) =>
+      OpenSourceCubit(load: deps.licenses, shipped: deps.shipped)..start(),
   child: child,
+);
+
+GoRoute _openSourcePackage(AppDependencies deps) => GoRoute(
+  path: ':name',
+  pageBuilder: (context, state) => CupertinoPage(
+    child: _openSource(
+      deps,
+      OpenSourcePackageScreen(name: state.pathParameters['name']!),
+    ),
+  ),
 );
 
 Widget _setup(SourcesCubit sources, GoRouterState state) => BlocProvider(
@@ -152,126 +163,124 @@ Widget _setup(SourcesCubit sources, GoRouterState state) => BlocProvider(
 );
 
 /// The Settings tab and the screens pushed from it; the tab bar stays.
-StatefulShellBranch _settings(
-  AppDependencies deps,
-  SourcesCubit sources,
-) => StatefulShellBranch(
-  routes: [
-    GoRoute(
-      path: Routes.settings,
-      pageBuilder: (context, state) => NoTransitionPage(
-        child: _library(
-          deps,
-          MultiBlocProvider(
-            providers: [
-              BlocProvider(
-                create: (_) => WorkoutImportCubit(
-                  importer: deps.workoutImporter,
-                  store: deps.workoutImport,
-                ),
-              ),
-              BlocProvider(
-                create: (_) => SleepImportCubit(
-                  importer: deps.sleepImporter,
-                  store: deps.sleepImport,
-                ),
-              ),
-              BlocProvider(
-                create: (_) => StepsImportCubit(
-                  importer: deps.stepsImporter,
-                  store: deps.stepsImport,
-                ),
-              ),
-              BlocProvider(
-                create: (_) => GlucoseExportCubit(
-                  exporter: deps.glucoseExporter,
-                  store: deps.glucoseExport,
-                ),
-              ),
-            ],
-            child: const SettingsScreen(),
-          ),
-        ),
-      ),
+StatefulShellBranch _settings(AppDependencies deps, SourcesCubit sources) =>
+    StatefulShellBranch(
       routes: [
         GoRoute(
-          path: 'library',
-          pageBuilder: (context, state) =>
-              CupertinoPage(child: _library(deps, const LibraryScreen())),
-          routes: [
-            GoRoute(
-              path: 'about',
-              pageBuilder: (context, state) =>
-                  CupertinoPage(child: _library(deps, const AboutScreen())),
-            ),
-            GoRoute(
-              path: 'methodology',
-              pageBuilder: (context, state) => CupertinoPage(
-                child: _library(deps, const MethodologyScreen()),
+          path: Routes.settings,
+          pageBuilder: (context, state) => NoTransitionPage(
+            child: _library(
+              deps,
+              MultiBlocProvider(
+                providers: [
+                  BlocProvider(
+                    create: (_) => WorkoutImportCubit(
+                      importer: deps.workoutImporter,
+                      store: deps.workoutImport,
+                    ),
+                  ),
+                  BlocProvider(
+                    create: (_) => SleepImportCubit(
+                      importer: deps.sleepImporter,
+                      store: deps.sleepImport,
+                    ),
+                  ),
+                  BlocProvider(
+                    create: (_) => StepsImportCubit(
+                      importer: deps.stepsImporter,
+                      store: deps.stepsImport,
+                    ),
+                  ),
+                  BlocProvider(
+                    create: (_) => GlucoseExportCubit(
+                      exporter: deps.glucoseExporter,
+                      store: deps.glucoseExport,
+                    ),
+                  ),
+                ],
+                child: const SettingsScreen(),
               ),
             ),
-          ],
-        ),
-        GoRoute(
-          path: 'opensource',
-          pageBuilder: (context, state) =>
-              CupertinoPage(child: _openSource(deps, const OpenSourceScreen())),
+          ),
           routes: [
             GoRoute(
-              path: ':name',
+              path: 'library',
+              pageBuilder: (context, state) =>
+                  CupertinoPage(child: _library(deps, const LibraryScreen())),
+              routes: [
+                GoRoute(
+                  path: 'about',
+                  pageBuilder: (context, state) =>
+                      CupertinoPage(child: _library(deps, const AboutScreen())),
+                ),
+                GoRoute(
+                  path: 'methodology',
+                  pageBuilder: (context, state) => CupertinoPage(
+                    child: _library(deps, const MethodologyScreen()),
+                  ),
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'opensource',
               pageBuilder: (context, state) => CupertinoPage(
-                child: _openSource(
-                  deps,
-                  OpenSourcePackageScreen(name: state.pathParameters['name']!),
+                child: _openSource(deps, const OpenSourceScreen()),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'flutter-engine',
+                  pageBuilder: (context, state) => CupertinoPage(
+                    child: _openSource(deps, const OpenSourceEngineScreen()),
+                  ),
+                  routes: [_openSourcePackage(deps)],
+                ),
+                _openSourcePackage(deps),
+              ],
+            ),
+            GoRoute(
+              path: 'range',
+              pageBuilder: (context, state) =>
+                  const CupertinoPage(child: TargetRangeScreen()),
+              routes: [
+                GoRoute(
+                  path: 'about',
+                  pageBuilder: (context, state) =>
+                      const CupertinoPage(child: RangeAboutScreen()),
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'sources',
+              pageBuilder: (context, state) =>
+                  const CupertinoPage(child: SourcesScreen()),
+              routes: [
+                GoRoute(
+                  path: 'setup/:id',
+                  pageBuilder: (context, state) =>
+                      CupertinoPage(child: _setup(sources, state)),
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'diagnostics',
+              pageBuilder: (context, state) => CupertinoPage(
+                child: BlocProvider(
+                  create: (_) => DiagnosticsCubit(
+                    catalog: deps.catalog,
+                    settings: deps.settings,
+                    readings: deps.readings,
+                    log: deps.log,
+                    clock: deps.clock,
+                    syncState: deps.syncState,
+                  )..refresh(),
+                  child: const DiagnosticsScreen(),
                 ),
               ),
             ),
           ],
         ),
-        GoRoute(
-          path: 'range',
-          pageBuilder: (context, state) =>
-              const CupertinoPage(child: TargetRangeScreen()),
-          routes: [
-            GoRoute(
-              path: 'about',
-              pageBuilder: (context, state) =>
-                  const CupertinoPage(child: RangeAboutScreen()),
-            ),
-          ],
-        ),
-        GoRoute(
-          path: 'sources',
-          pageBuilder: (context, state) =>
-              const CupertinoPage(child: SourcesScreen()),
-          routes: [
-            GoRoute(
-              path: 'setup/:id',
-              pageBuilder: (context, state) =>
-                  CupertinoPage(child: _setup(sources, state)),
-            ),
-          ],
-        ),
-        GoRoute(
-          path: 'diagnostics',
-          pageBuilder: (context, state) => CupertinoPage(
-            child: BlocProvider(
-              create: (_) => DiagnosticsCubit(
-                catalog: deps.catalog,
-                settings: deps.settings,
-                readings: deps.readings,
-                log: deps.log,
-                clock: deps.clock,
-                syncState: deps.syncState,
-              )..refresh(),
-              child: const DiagnosticsScreen(),
-            ),
-          ),
-        ),
       ],
-    ),
-  ],
-);
+    );
 
 /// The Insights tab and the weekly summary pushed from it.
 StatefulShellBranch _insights(AppDependencies deps) => StatefulShellBranch(

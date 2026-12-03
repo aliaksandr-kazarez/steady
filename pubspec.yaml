@@ -18,6 +18,7 @@ workspace:
   - packages/sources/source_librelinkup
   - packages/sources/source_libre3_ble
   - tools/import_lint
+  - tools/shipped_packages
 
 dev_dependencies:
   lints: ^6.0.0

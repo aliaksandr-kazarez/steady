@@ -63,8 +63,10 @@ class AppDependencies {
     this.reportSharer = const SystemReportSharer(),
     this.startRoutes = const [],
     LicenseLoader? licenses,
+    ShippedSoftware? shipped,
     this.glance = const NoopGlancePublisher(),
   }) : _loadLicenses = licenses ?? registryLicenses,
+       shipped = shipped ?? shippedSoftware(),
        content = content ?? bundledContent(),
        reads = reads ?? InMemoryReadProgressStore(),
        workoutImport = workoutImport ?? InMemoryWorkoutImportStore(),
@@ -218,6 +220,9 @@ class AppDependencies {
   final ContentRepository content;
 
   final LicenseLoader _loadLicenses;
+
+  /// What the app is made of, so the open-source page lists only that.
+  final ShippedSoftware shipped;
   Future<List<LicenseNotice>>? _licenses;
 
   /// The license notices for the open-source page, read once; a failed

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:source_health/source_health.dart';
+import 'package:steady/app/licenses.dart';
+import 'package:steady_features/steady_features.dart';
 
 import 'flows/insights_flows.dart';
 import 'flows/learn_flows.dart';
@@ -36,6 +38,23 @@ void main() {
     for (final name in ['flutter_bloc', 'go_router', 'bloc']) {
       expect(notices, contains(RegExp('^$name\$', multiLine: true)));
     }
+    // The page keeps only what this build is made of.
+    final entries = [
+      for (final raw in notices.split('\n${'-' * 80}\n'))
+        if (raw.indexOf('\n\n') case final i when i > 0)
+          (
+            packages: raw.substring(0, i).split('\n'),
+            text: raw.substring(i + 2),
+          ),
+    ];
+    final shipped = shippedSoftware();
+    final catalog = OpenSourceCatalog.from(entries, shipped);
+    expect(catalog.packages.map((p) => p.name), contains('flutter_bloc'));
+    expect(
+      catalog.packages.map((p) => p.name).toSet().difference(shipped.packages),
+      isEmpty,
+    );
+    expect(catalog.byName('mocktail'), isNull);
   });
   testWidgets('about Steady in the Library', aboutSteadyInLibrary);
   testWidgets('connect the demo source', connectDemoSource);

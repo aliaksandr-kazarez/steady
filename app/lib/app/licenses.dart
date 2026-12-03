@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:steady_features/steady_features.dart';
 
-/// Every license notice shipped with the app, from Flutter's license
+import 'shipped_packages.g.dart';
+
+/// Every license notice bundled with the app, from Flutter's license
 /// registry. The build fills the registry from every package in the
-/// lockfile plus the Flutter engine and its libraries, so the open-source
-/// page lists exactly what is in the build, with no list kept by hand.
+/// lockfile (test and build tools too) plus the Flutter engine and its
+/// libraries; [shippedSoftware] says which of those the app is made of.
 Future<List<LicenseNotice>> registryLicenses() => LicenseRegistry.licenses
     .map<LicenseNotice>(
       (e) => (
@@ -16,3 +18,14 @@ Future<List<LicenseNotice>> registryLicenses() => LicenseRegistry.licenses
       ),
     )
     .toList();
+
+/// What this platform's build is made of, from the list
+/// `tools/shipped_packages` generates from the app's imports.
+ShippedSoftware shippedSoftware([TargetPlatform? platform]) => (
+  packages: switch (platform ?? defaultTargetPlatform) {
+    TargetPlatform.android => shippedPackages['android']!,
+    TargetPlatform.iOS => shippedPackages['ios']!,
+    _ => {for (final p in shippedPackages.values) ...p},
+  },
+  resolved: resolvedPackages,
+);

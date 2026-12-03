@@ -10,8 +10,7 @@ typedef LicenseNotice = ({List<String> packages, String text});
 /// Reads every license notice bundled with the app.
 typedef LicenseLoader = Future<List<LicenseNotice>> Function();
 
-/// The kinds of license a notice can be, in the order the label lists
-/// them when counts tie.
+/// The kinds of license a notice can be.
 enum LicenseKind {
   bsd3('BSD 3-Clause'),
   bsd2('BSD 2-Clause'),
@@ -81,100 +80,163 @@ LicenseKind classifyLicense(String text) {
   return LicenseKind.other;
 }
 
-/// One open-source component and the notices that cover it.
+/// What the build is made of, so the page lists only that: the Dart
+/// packages compiled into the app on this platform, and every Dart package
+/// the workspace resolves. The build bundles a notice for each resolved
+/// package, test and build tools included; a notice for a resolved package
+/// that does not ship is left out. Notices for anything else come with the
+/// Flutter engine.
+typedef ShippedSoftware = ({Set<String> packages, Set<String> resolved});
+
+final _attribution = RegExp(
+  r'^(?:portions\s+)?(?:copyright|\(c\)|©)(?!\s*(?:notice|notices|holder|holders|owner|owners|statement|law|and\b|,|\.|$))'
+  r'|^all rights reserved\.?$'
+  r'|^(?:\w+\s+)?authors?(?:\(s\))?\s*:'
+  r'|^(?:contributed|written|originally written|developed) by\b',
+  caseSensitive: false,
+);
+final _decoration = RegExp(r'^[\s*#/;!-]+');
+
+/// Whether [line] names who holds the rights ("Copyright 2020 Someone"),
+/// as opposed to the terms of the license.
+bool isAttribution(String line) =>
+    _attribution.hasMatch(line.replaceFirst(_decoration, '').trim());
+
+/// One license as a component ships it: who holds the rights, once each,
+/// and the terms, once. Several notices that differ only in their
+/// copyright lines share one.
+@immutable
+final class LicenseText {
+  const LicenseText({
+    required this.kind,
+    required this.holders,
+    required this.terms,
+  });
+
+  final LicenseKind kind;
+
+  /// The copyright lines, without repeats, in the order first seen.
+  final List<String> holders;
+
+  /// The license terms; empty when the notices are only copyright lines.
+  final String terms;
+}
+
+/// Merges [notices] (full texts) into one [LicenseText] per distinct set
+/// of terms, in the order first seen. Copyright lines are pulled out and
+/// listed once; notices that are only copyright lines go together last.
+List<LicenseText> mergeNotices(List<String> notices) {
+  final order = <String>[];
+  final terms = <String, String>{};
+  final holders = <String, List<String>>{};
+  final kinds = <String, LicenseKind>{};
+  for (final notice in notices) {
+    final held = <String>[];
+    final body = <String>[];
+    for (final line in notice.split('\n')) {
+      (isAttribution(line) ? held : body).add(line);
+    }
+    final text = body
+        .join('\n')
+        .replaceAll(RegExp(r'[ \t]+$', multiLine: true), '')
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+        .trim();
+    // Same words, whatever the spacing or comment marks around them.
+    final key = text.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '');
+    if (!terms.containsKey(key)) {
+      order.add(key);
+      terms[key] = key.isEmpty ? '' : text;
+      holders[key] = [];
+      kinds[key] = key.isEmpty ? LicenseKind.other : classifyLicense(notice);
+    }
+    final list = holders[key]!;
+    for (final h in held) {
+      final line = h
+          .replaceFirst(_decoration, '')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+      if (!list.contains(line)) list.add(line);
+    }
+  }
+  order.sort((a, b) => (a.isEmpty ? 1 : 0).compareTo(b.isEmpty ? 1 : 0));
+  return [
+    for (final k in order)
+      LicenseText(kind: kinds[k]!, holders: holders[k]!, terms: terms[k]!),
+  ];
+}
+
+/// One open-source component and its licenses.
 @immutable
 final class OpenSourcePackage {
-  const OpenSourcePackage({
-    required this.name,
-    required this.kind,
-    required this.texts,
-  });
+  const OpenSourcePackage({required this.name, required this.licenses});
 
   final String name;
 
-  /// The license the component is listed under: the one most of its
-  /// notices are, the first one on a tie.
-  final LicenseKind kind;
+  /// Each distinct license, terms first seen first.
+  final List<LicenseText> licenses;
 
-  /// Every notice that names the component, in registry order.
-  final List<String> texts;
-
-  /// The other kinds among [texts], e.g. a font with its own license.
-  List<LicenseKind> get alsoKinds {
-    final kinds = {for (final t in texts) classifyLicense(t)}..remove(kind);
-    return kinds.toList();
+  /// The license the component is listed under: the first one with
+  /// known terms, else Other.
+  LicenseKind get kind {
+    for (final l in licenses) {
+      if (l.kind != LicenseKind.other) return l.kind;
+    }
+    return LicenseKind.other;
   }
+
+  /// The other known kinds among [licenses], e.g. a font with its own.
+  List<LicenseKind> get alsoKinds => {
+    for (final l in licenses)
+      if (l.kind != LicenseKind.other) l.kind,
+  }.where((k) => k != kind).toList();
 }
 
-/// One line of the label: a license and how many components use it.
-typedef LicenseShare = ({LicenseKind kind, int count});
-
-/// Every open-source component in the app, by name, and the count of each
-/// license, for the "nutrition label".
+/// Everything the app ships, by name: the Dart packages, and the
+/// libraries that come with the Flutter engine.
 @immutable
 final class OpenSourceCatalog {
-  const OpenSourceCatalog({required this.packages, required this.shares});
+  const OpenSourceCatalog({required this.packages, required this.engine});
 
-  /// Groups [notices] by component. A notice that covers several
-  /// components counts for each of them.
-  factory OpenSourceCatalog.from(List<LicenseNotice> notices) {
-    final texts = <String, List<String>>{};
+  /// Groups [notices] by component, keeping only what [shipped] says the
+  /// app is made of. A notice that covers several components counts for
+  /// each of them.
+  factory OpenSourceCatalog.from(
+    List<LicenseNotice> notices,
+    ShippedSoftware shipped,
+  ) {
+    final packages = <String, List<String>>{};
+    final engine = <String, List<String>>{};
     for (final n in notices) {
       for (final p in n.packages) {
         final name = p.trim();
         if (name.isEmpty) continue;
-        final list = texts[name] ??= [];
+        final Map<String, List<String>> into;
+        if (!shipped.resolved.contains(name)) {
+          into = engine;
+        } else if (shipped.packages.contains(name)) {
+          into = packages;
+        } else {
+          continue; // A test or build tool: not in the app.
+        }
+        final list = into[name] ??= [];
         if (!list.contains(n.text)) list.add(n.text);
       }
     }
-    final packages = [
+    List<OpenSourcePackage> build(Map<String, List<String>> texts) => [
       for (final e in texts.entries)
-        OpenSourcePackage(name: e.key, kind: _primary(e.value), texts: e.value),
+        OpenSourcePackage(name: e.key, licenses: mergeNotices(e.value)),
     ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-    final counts = <LicenseKind, int>{};
-    for (final p in packages) {
-      counts[p.kind] = (counts[p.kind] ?? 0) + 1;
-    }
-    final shares =
-        [for (final e in counts.entries) (kind: e.key, count: e.value)]..sort((
-          a,
-          b,
-        ) {
-          // Other goes last whatever its count: it is the rest, not a license.
-          if (a.kind == LicenseKind.other) return 1;
-          if (b.kind == LicenseKind.other) return -1;
-          final byCount = b.count.compareTo(a.count);
-          return byCount != 0 ? byCount : a.kind.index.compareTo(b.kind.index);
-        });
-    return OpenSourceCatalog(packages: packages, shares: shares);
+    return OpenSourceCatalog(packages: build(packages), engine: build(engine));
   }
 
-  static LicenseKind _primary(List<String> texts) {
-    final counts = <LicenseKind, int>{};
-    LicenseKind? best;
-    for (final t in texts) {
-      final k = classifyLicense(t);
-      final n = counts[k] = (counts[k] ?? 0) + 1;
-      if (best == null || n > counts[best]!) best = k;
-    }
-    // A component with one known license and some unknown text is listed
-    // under the known one.
-    if (best == LicenseKind.other) {
-      for (final t in texts) {
-        final k = classifyLicense(t);
-        if (k != LicenseKind.other) return k;
-      }
-    }
-    return best ?? LicenseKind.other;
-  }
-
+  /// The Dart packages compiled into the app, A to Z.
   final List<OpenSourcePackage> packages;
-  final List<LicenseShare> shares;
 
-  int get total => packages.length;
+  /// The libraries that come with the Flutter engine, A to Z.
+  final List<OpenSourcePackage> engine;
 
   OpenSourcePackage? byName(String name) {
-    for (final p in packages) {
+    for (final p in packages.followedBy(engine)) {
       if (p.name == name) return p;
     }
     return null;
@@ -186,36 +248,30 @@ abstract final class OpenSourceCopy {
   static const title = 'Open source';
   static const settingsRow = 'Open-source software';
   static const intro =
-      'Steady is free and open source under the MIT license. It is built on '
-      'the work of the open-source projects below. Each one is listed with '
-      'the license it is shared under.';
-  static const labelTitle = 'Open-source facts';
-  static const columnLicense = 'License';
-  static const columnShare = 'Components · Share';
-  static const labelFooter =
-      'Counted from the licenses shipped inside this build.';
-  static const componentsHeader = 'Components';
+      'Steady is free and open source under the MIT license. It is built '
+      'with the open-source software below, each shared under its own '
+      'license.';
   static const steadyName = 'Steady';
   static const steadyLicense = 'MIT';
   static const steadySource = 'Source code on GitHub';
   static const contentNote =
       'Educational reads cite public-domain sources (CDC, NIDDK).';
+  static const packagesHeader = 'Packages';
+  static const packagesFooter = 'Every package built into this version.';
+  static const engineHeader = 'Flutter';
+  static const engineRow = 'Flutter engine';
+  static const engineTitle = 'Flutter engine';
+  static const engineFooter =
+      'The engine that draws the app comes with its own libraries.';
+  static const engineIntro =
+      'The libraries the Flutter engine is built with, as the Flutter '
+      'project lists them.';
   static const failed = 'Licenses could not be read';
   static const failedBody = 'Try again later.';
   static const alsoPrefix = 'Also under';
 
-  /// "214 components".
-  static String components(int n) => n == 1 ? '1 component' : '$n components';
-
-  /// "8 licenses".
-  static String licenses(int n) => n == 1 ? '1 license' : '$n licenses';
-
-  /// Share of all components, rounded, never "0%" for a license in use.
-  static String percent(int count, int total) {
-    if (total == 0) return '0%';
-    final p = (count * 100 / total).round();
-    return p == 0 ? '<1%' : '$p%';
-  }
+  /// "68 libraries".
+  static String libraries(int n) => n == 1 ? '1 library' : '$n libraries';
 
   /// "Also under MIT, zlib".
   static String also(List<LicenseKind> kinds) =>
@@ -236,14 +292,16 @@ final class OpenSourceState {
 }
 
 final class OpenSourceCubit extends Cubit<OpenSourceState> {
-  OpenSourceCubit({required this.load}) : super(const OpenSourceState());
+  OpenSourceCubit({required this.load, required this.shipped})
+    : super(const OpenSourceState());
 
   final LicenseLoader load;
+  final ShippedSoftware shipped;
 
   Future<void> start() async {
     OpenSourceCatalog? catalog;
     try {
-      catalog = OpenSourceCatalog.from(await load());
+      catalog = OpenSourceCatalog.from(await load(), shipped);
     } on Object {
       catalog = null;
     }

@@ -13,6 +13,7 @@ enforce this.
 
 - Flutter 3.50.1, Dart 3.14, one pub workspace: run `flutter pub get` at the root only.
 - Before pushing, run `scripts/check.sh` (format, analyze, import boundaries, all tests). It must pass.
+- The open-source page lists only the packages built into the app, from `app/lib/app/shipped_packages.g.dart`. After adding or removing a package import, run `dart run shipped_packages` (check.sh fails until you do).
 - Respect the boundaries in README.md; `dart run import_lint` enforces them. Wiring of sources and data happens only in `app/lib/app/`.
 - Never call `DateTime.now()` in logic: take a `Clock` (see `steady_core`).
 - Times on screen are local. Tests must pass in any time zone (CI also runs them with `TZ=Asia/Kolkata`): give screen-facing test times as local `DateTime(...)`, not `DateTime.utc(...)`.

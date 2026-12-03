@@ -9,9 +9,10 @@ import '../../app/links.dart';
 import '../../app/routes.dart';
 import '../shell/page.dart';
 
-/// Settings > Open-source software: the "nutrition label" of what the app
-/// is built from (each license and how many components use it), then
-/// every component A to Z with its license. Tapping one shows the text.
+/// Settings > Open-source software: a plain list of what the app is
+/// built with. Steady itself, every package built into it, and the
+/// Flutter engine's libraries one level down. Tapping one shows its
+/// license.
 class OpenSourceScreen extends StatelessWidget {
   const OpenSourceScreen({super.key});
 
@@ -29,31 +30,8 @@ class OpenSourceScreen extends StatelessWidget {
             if (!state.loaded)
               const LoadingState()
             else if (catalog == null)
-              const EmptyState(
-                key: Key('opensource.failed'),
-                title: OpenSourceCopy.failed,
-                message: OpenSourceCopy.failedBody,
-              )
+              const _Failed()
             else ...[
-              LicenseLabel(
-                key: const Key('opensource.label'),
-                title: OpenSourceCopy.labelTitle,
-                summary:
-                    '${OpenSourceCopy.components(catalog.total)} · '
-                    '${OpenSourceCopy.licenses(catalog.shares.length)}',
-                columnLeft: OpenSourceCopy.columnLicense,
-                columnRight: OpenSourceCopy.columnShare,
-                rows: [
-                  for (final s in catalog.shares)
-                    LicenseLabelRow(
-                      name: s.kind.label,
-                      count: '${s.count}',
-                      share: OpenSourceCopy.percent(s.count, catalog.total),
-                    ),
-                ],
-                footer: OpenSourceCopy.labelFooter,
-              ),
-              SizedBox(height: t.space.xxl),
               GroupedSection(
                 header: OpenSourceCopy.steadyName,
                 footer: OpenSourceCopy.contentNote,
@@ -61,41 +39,37 @@ class OpenSourceScreen extends StatelessWidget {
                   GroupedRow(
                     key: const Key('opensource.steady'),
                     title: OpenSourceCopy.steadySource,
-                    trailing: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        GroupedValue(OpenSourceCopy.steadyLicense),
-                        SizedBox(width: 8),
-                        GroupedChevron(),
-                      ],
-                    ),
+                    trailing: const _Trailing(OpenSourceCopy.steadyLicense),
                     onTap: () =>
                         AppScope.of(context).openUrl(SteadyLinks.source),
                   ),
                 ],
               ),
               SizedBox(height: t.space.xxl),
-              GroupedSection(
+              _ComponentList(
                 key: const Key('opensource.list'),
-                header: OpenSourceCopy.componentsHeader,
-                children: [
-                  for (final p in catalog.packages)
-                    GroupedRow(
-                      key: Key('opensource.package.${p.name}'),
-                      title: p.name,
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          GroupedValue(p.kind.label),
-                          const SizedBox(width: 8),
-                          const GroupedChevron(),
-                        ],
-                      ),
-                      onTap: () =>
-                          context.push(Routes.openSourcePackage(p.name)),
-                    ),
-                ],
+                header: OpenSourceCopy.packagesHeader,
+                footer: OpenSourceCopy.packagesFooter,
+                components: catalog.packages,
+                route: Routes.openSourcePackage,
               ),
+              if (catalog.engine.isNotEmpty) ...[
+                SizedBox(height: t.space.xxl),
+                GroupedSection(
+                  header: OpenSourceCopy.engineHeader,
+                  footer: OpenSourceCopy.engineFooter,
+                  children: [
+                    GroupedRow(
+                      key: const Key('opensource.engine'),
+                      title: OpenSourceCopy.engineRow,
+                      trailing: _Trailing(
+                        OpenSourceCopy.libraries(catalog.engine.length),
+                      ),
+                      onTap: () => context.push(Routes.openSourceEngine),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ],
         );
@@ -104,7 +78,40 @@ class OpenSourceScreen extends StatelessWidget {
   }
 }
 
-/// One component: its license and the full text of every notice for it.
+/// The libraries that come with the Flutter engine, A to Z.
+class OpenSourceEngineScreen extends StatelessWidget {
+  const OpenSourceEngineScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.steady;
+    return BlocBuilder<OpenSourceCubit, OpenSourceState>(
+      builder: (context, state) {
+        final catalog = state.catalog;
+        return SteadyPage(
+          title: OpenSourceCopy.engineTitle,
+          children: [
+            BodyText(OpenSourceCopy.engineIntro),
+            SizedBox(height: t.space.l),
+            if (!state.loaded)
+              const LoadingState()
+            else if (catalog == null)
+              const _Failed()
+            else
+              _ComponentList(
+                key: const Key('opensource.engineList'),
+                components: catalog.engine,
+                route: Routes.openSourceEngineLibrary,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// One component: its license, then each distinct license text once, with
+/// who holds the rights.
 class OpenSourcePackageScreen extends StatelessWidget {
   const OpenSourcePackageScreen({super.key, required this.name});
 
@@ -113,6 +120,7 @@ class OpenSourcePackageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.steady;
+    final small = t.type.footnote.copyWith(color: t.colors.labelSecondary);
     return BlocBuilder<OpenSourceCubit, OpenSourceState>(
       builder: (context, state) {
         final package = state.catalog?.byName(name);
@@ -142,16 +150,27 @@ class OpenSourcePackageScreen extends StatelessWidget {
                   ),
                 ),
               ],
-              for (final text in package.texts) ...[
+              for (final (i, license) in package.licenses.indexed) ...[
                 SizedBox(height: t.space.l),
                 Panel(
+                  key: Key('opensource.license.$i'),
                   padding: EdgeInsets.all(t.space.l),
                   children: [
-                    Text(
-                      text,
-                      style: t.type.footnote.copyWith(
-                        color: t.colors.labelSecondary,
-                      ),
+                    // One block: a Panel rules off each of its children.
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (license.holders.isNotEmpty)
+                          Text(
+                            license.holders.join('\n'),
+                            style: small.copyWith(color: t.colors.labelPrimary),
+                          ),
+                        if (license.holders.isNotEmpty &&
+                            license.terms.isNotEmpty)
+                          SizedBox(height: t.space.m),
+                        if (license.terms.isNotEmpty)
+                          Text(license.terms, style: small),
+                      ],
                     ),
                   ],
                 ),
@@ -162,4 +181,62 @@ class OpenSourcePackageScreen extends StatelessWidget {
       },
     );
   }
+}
+
+/// A grouped list of components, each with its license, opening its text.
+class _ComponentList extends StatelessWidget {
+  const _ComponentList({
+    super.key,
+    this.header,
+    this.footer,
+    required this.components,
+    required this.route,
+  });
+
+  final String? header;
+  final String? footer;
+  final List<OpenSourcePackage> components;
+  final String Function(String name) route;
+
+  @override
+  Widget build(BuildContext context) => GroupedSection(
+    header: header,
+    footer: footer,
+    children: [
+      for (final p in components)
+        GroupedRow(
+          key: Key('opensource.package.${p.name}'),
+          title: p.name,
+          trailing: _Trailing(p.kind.label),
+          onTap: () => context.push(route(p.name)),
+        ),
+    ],
+  );
+}
+
+class _Trailing extends StatelessWidget {
+  const _Trailing(this.value);
+
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      GroupedValue(value),
+      const SizedBox(width: 8),
+      const GroupedChevron(),
+    ],
+  );
+}
+
+class _Failed extends StatelessWidget {
+  const _Failed();
+
+  @override
+  Widget build(BuildContext context) => const EmptyState(
+    key: Key('opensource.failed'),
+    title: OpenSourceCopy.failed,
+    message: OpenSourceCopy.failedBody,
+  );
 }

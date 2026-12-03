@@ -31,4 +31,10 @@ abstract final class Routes {
   static const openSource = '/settings/opensource';
   static String openSourcePackage(String name) =>
       '/settings/opensource/${Uri.encodeComponent(name)}';
+
+  /// The Flutter engine's libraries. A hyphen keeps it apart from every
+  /// package name, which cannot have one.
+  static const openSourceEngine = '/settings/opensource/flutter-engine';
+  static String openSourceEngineLibrary(String name) =>
+      '$openSourceEngine/${Uri.encodeComponent(name)}';
 }

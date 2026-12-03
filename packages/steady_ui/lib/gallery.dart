@@ -542,24 +542,6 @@ final List<CatalogEntry> steadyCatalog = [
     height: 220,
   ),
   CatalogEntry(
-    'license_label',
-    (_) => const LicenseLabel(
-      title: 'Open-source facts',
-      summary: '214 components · 6 licenses',
-      columnLeft: 'License',
-      columnRight: 'Components · Share',
-      rows: [
-        LicenseLabelRow(name: 'BSD 3-Clause', count: '121', share: '57%'),
-        LicenseLabelRow(name: 'MIT', count: '48', share: '22%'),
-        LicenseLabelRow(name: 'Apache 2.0', count: '31', share: '14%'),
-        LicenseLabelRow(name: 'zlib', count: '1', share: '<1%'),
-        LicenseLabelRow(name: 'Other', count: '13', share: '6%'),
-      ],
-      footer: 'Steady itself is MIT licensed.',
-    ),
-    height: 420,
-  ),
-  CatalogEntry(
     'progress_line',
     (_) => const Column(
       children: [
