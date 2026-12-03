@@ -50,6 +50,7 @@ void main() {
   testWidgets('import sleep from Apple Health', importSleepFromHealth);
   testWidgets('import steps from Apple Health', importStepsFromHealth);
   testWidgets('widgets follow Home', widgetsFollowHome);
+  testWidgets('widgets update in the background', widgetsUpdateInBackground);
   testWidgets('save glucose to Apple Health', saveGlucoseToHealth);
   test('connect Apple Health', healthSourceFlow);
   testWidgets('connect LibreLinkUp', connectLibreLinkUp);

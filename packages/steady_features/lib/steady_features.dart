@@ -12,6 +12,7 @@ export 'src/diagnostics/diagnostics_cubit.dart';
 export 'src/diagnostics/diagnostics_log.dart';
 export 'src/glance/glance_composer.dart';
 export 'src/glance/glance_feed.dart';
+export 'src/glance/widget_refresh.dart';
 export 'src/insights/insights_cubit.dart';
 export 'src/insights/insights_inputs.dart';
 export 'src/insights/insights_view.dart';

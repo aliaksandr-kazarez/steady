@@ -1,9 +1,28 @@
 import 'package:flutter/widgets.dart';
 
 import 'app/app.dart';
+import 'app/background_channel.dart';
 import 'app/dependencies.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(SteadyApp(dependencies: await AppDependencies.fromEnvironment()));
+}
+
+/// Run by a short-lived engine with no screen when the phone wakes Steady
+/// in the background with new glucose (HealthWake in AppDelegate.swift):
+/// one sync, a new snapshot for the widgets, then done.
+@pragma('vm:entry-point')
+Future<void> backgroundRefresh() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  AppDependencies? deps;
+  try {
+    deps = await AppDependencies.production();
+    await deps.refreshWidgets().timeout(const Duration(seconds: 20));
+  } on Object catch (e) {
+    deps?.log.add('widgets', 'background refresh failed: $e');
+  } finally {
+    await deps?.dispose();
+    await reportBackgroundDone();
+  }
 }

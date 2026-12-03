@@ -52,6 +52,10 @@ void main() {
   testWidgets('import sleep from Apple Health', onPhone(importSleepFromHealth));
   testWidgets('import steps from Apple Health', onPhone(importStepsFromHealth));
   testWidgets('widgets follow Home', onPhone(widgetsFollowHome));
+  testWidgets(
+    'widgets update in the background',
+    onPhone(widgetsUpdateInBackground),
+  );
   testWidgets('save glucose to Apple Health', onPhone(saveGlucoseToHealth));
 }
 

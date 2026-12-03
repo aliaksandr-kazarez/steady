@@ -70,3 +70,41 @@ Future<void> widgetsFollowHome(WidgetTester tester) async {
   );
   await endApp(tester);
 }
+
+/// With Steady closed, a wake-up from the phone (new glucose in the
+/// health store) syncs and gives the widgets the newest reading, with no
+/// screen involved.
+Future<void> widgetsUpdateInBackground(WidgetTester tester) async {
+  final clock = FakeClock(e2eNow);
+  final widgets = RecordingGlancePublisher();
+  final deps = e2eDependencies(
+    clock: clock,
+    glance: widgets,
+    settings: const AppSettings(
+      activeSource: SourceId.demo,
+      disclaimerAccepted: true,
+      onboardingComplete: true,
+    ),
+  );
+
+  await tester.runAsync(deps.refreshWidgets);
+  final first = widgets.published.last;
+  expect(first.isStale, isFalse);
+  expect(
+    clock().difference(first.readingTime!).inMinutes,
+    lessThanOrEqualTo(5),
+  );
+
+  // An hour later the sensor's app has saved more readings: the next
+  // wake-up brings the widgets up to date again.
+  clock.advance(const Duration(hours: 1));
+  await tester.runAsync(deps.refreshWidgets);
+  final second = widgets.published.last;
+  expect(second.readingTime!.isAfter(first.readingTime!), isTrue);
+  expect(
+    clock().difference(second.readingTime!).inMinutes,
+    lessThanOrEqualTo(5),
+  );
+  expect(second.isStale, isFalse);
+  await tester.runAsync(deps.dispose);
+}

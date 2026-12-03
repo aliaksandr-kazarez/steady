@@ -18,6 +18,7 @@ import 'report_sharer.dart';
 import 'app_version.dart';
 import 'content.dart';
 import 'file_key_value_store.dart';
+import 'background_channel.dart';
 import 'glance_channel.dart';
 import 'licenses.dart';
 import 'secure_secret_store.dart';
@@ -296,6 +297,22 @@ class AppDependencies {
     log: log,
   );
 
+  /// What a background wake-up does for the widgets: one sync of the
+  /// active source, then a new snapshot.
+  late final WidgetRefresh widgetRefresh = WidgetRefresh(
+    catalog: catalog,
+    settings: settings,
+    readings: readings,
+    syncState: syncState,
+    clock: clock,
+    feed: glanceFeed,
+    log: log,
+  );
+
+  /// Syncs once and refreshes the widgets, for wake-ups while Steady is
+  /// closed.
+  Future<void> refreshWidgets() => widgetRefresh.run();
+
   /// What the analysis screens read, from the stores above.
   late final InsightsInputs insights = InsightsInputs(
     readings: readings,
@@ -370,6 +387,7 @@ class AppDependencies {
   void start() {
     _sync.start();
     glanceFeed.start();
+    if (!kIsWeb && Platform.isIOS) answerBackgroundRefresh(refreshWidgets);
     _exportChanges ??= readings.changes.listen(
       (_) => unawaited(exportGlucose()),
     );
