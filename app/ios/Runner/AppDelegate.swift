@@ -1,3 +1,4 @@
+import BackgroundTasks
 import Flutter
 import HealthKit
 import UIKit
@@ -5,7 +6,7 @@ import WidgetKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  private lazy var healthWake = HealthWake { [weak self] messenger in
+  private lazy var wake = BackgroundWake { [weak self] messenger in
     self?.registerChannels(messenger: messenger)
   }
 
@@ -13,19 +14,19 @@ import WidgetKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    let launched = super.application(application, didFinishLaunchingWithOptions: launchOptions)
-    // HealthKit's background delivery needs its observer set up at every
-    // launch, including the ones it starts in the background.
-    healthWake.start()
-    return launched
+    // Both wake-ups must be set up at every launch, including the ones
+    // they start in the background, and the refresh task before launching
+    // finishes.
+    wake.start()
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SteadyChannels") {
       registerChannels(messenger: registrar.messenger())
-      healthWake.mainChannel = FlutterMethodChannel(
-        name: HealthWake.channelName, binaryMessenger: registrar.messenger())
+      wake.mainChannel = FlutterMethodChannel(
+        name: BackgroundWake.channelName, binaryMessenger: registrar.messenger())
     }
   }
 
@@ -98,19 +99,29 @@ import WidgetKit
   }
 }
 
-/// Keeps the widgets fresh while Steady is closed. HealthKit wakes the app
-/// when new glucose is saved to Apple Health (background delivery); the
-/// app then syncs once and writes a new snapshot for the widgets
-/// (`WidgetRefresh` in steady_features, through `steady/background`).
+/// Keeps the widgets fresh while Steady is closed. Two things wake the
+/// app, and each time it syncs its active source once and writes a new
+/// snapshot for the widgets (`WidgetRefresh` in steady_features, through
+/// `steady/background`):
+///
+/// - HealthKit, when new glucose is saved to Apple Health (background
+///   delivery). Helps when the sensor's app writes to Apple Health.
+/// - A background app refresh task ([refreshTaskID]), which iOS runs when
+///   it sees fit, at most every [refreshInterval]. Helps every source,
+///   LibreLinkUp included, whose readings never reach Apple Health while
+///   Steady is closed.
 ///
 /// If the app's own engine is running (open, or suspended in the
-/// background), it is asked to refresh. If HealthKit launched the app in
-/// the background, a short-lived engine with no screen runs the Dart entry
+/// background), it is asked to refresh. If iOS launched the app in the
+/// background, a short-lived engine with no screen runs the Dart entry
 /// point `backgroundRefresh` (main.dart) and is torn down when it says
 /// it is done, or after [timeLimit].
-final class HealthWake {
+final class BackgroundWake {
   static let channelName = "steady/background"
   static let timeLimit: TimeInterval = 25
+  /// Also listed under BGTaskSchedulerPermittedIdentifiers in Info.plist.
+  static let refreshTaskID = "io.github.aliaksandrkazarez.steady.refresh"
+  static let refreshInterval: TimeInterval = 15 * 60
 
   /// The app engine's `steady/background` channel, once it exists.
   var mainChannel: FlutterMethodChannel?
@@ -126,6 +137,45 @@ final class HealthWake {
   }
 
   func start() {
+    startRefreshTask()
+    startHealthObserver()
+  }
+
+  private func startRefreshTask() {
+    BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refreshTaskID, using: .main) {
+      [weak self] task in
+      guard let self else {
+        task.setTaskCompleted(success: false)
+        return
+      }
+      self.scheduleRefreshTask()
+      var ended = false
+      let end = { (ok: Bool) in
+        if ended { return }
+        ended = true
+        task.setTaskCompleted(success: ok)
+      }
+      task.expirationHandler = { end(false) }
+      self.refresh { end(true) }
+    }
+    NotificationCenter.default.addObserver(
+      forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+    ) { [weak self] _ in self?.scheduleRefreshTask() }
+    scheduleRefreshTask()
+  }
+
+  /// Asks iOS for the next refresh. A new request replaces the pending one.
+  private func scheduleRefreshTask() {
+    let request = BGAppRefreshTaskRequest(identifier: Self.refreshTaskID)
+    request.earliestBeginDate = Date(timeIntervalSinceNow: Self.refreshInterval)
+    do {
+      try BGTaskScheduler.shared.submit(request)
+    } catch {
+      NSLog("Steady: no background refresh: \(error)")
+    }
+  }
+
+  private func startHealthObserver() {
     guard query == nil, HKHealthStore.isHealthDataAvailable(),
       let glucose = HKObjectType.quantityType(forIdentifier: .bloodGlucose)
     else { return }
@@ -145,7 +195,7 @@ final class HealthWake {
   }
 
   /// Refreshes the widgets, then calls [completion] once, at the latest
-  /// after [timeLimit] (HealthKit gives a woken app about 30 seconds).
+  /// after [timeLimit] (iOS gives a woken app about 30 seconds).
   private func refresh(_ completion: @escaping () -> Void) {
     var called = false
     let finish = {

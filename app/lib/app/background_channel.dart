@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 
 /// `steady/background`: how the phone's background wake-ups reach Dart
-/// (`HealthWake` in ios/Runner/AppDelegate.swift).
+/// (`BackgroundWake` in ios/Runner/AppDelegate.swift).
 ///
 /// The native side calls `refresh` on the app's engine when HealthKit has
-/// new glucose; a short-lived background engine calls `done` back when it
+/// new glucose or iOS runs a background app refresh; a short-lived background engine calls `done` back when it
 /// has finished.
 const backgroundChannel = MethodChannel('steady/background');
 
