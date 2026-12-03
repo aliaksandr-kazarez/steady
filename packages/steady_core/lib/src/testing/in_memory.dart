@@ -359,11 +359,13 @@ final class RecordingLiveActivityHost implements LiveActivityHost {
   Future<LiveActivitySupport> support() async => supported;
 
   @override
-  Future<void> show(GlanceSnapshot snapshot) async {
+  Future<String?> show(GlanceSnapshot snapshot) async {
     final error = showError;
     if (error != null) throw error;
     calls.add('show ${snapshot.valueText}');
+    final started = showing == null;
     showing = snapshot;
+    return started ? 'started' : 'updated';
   }
 
   @override

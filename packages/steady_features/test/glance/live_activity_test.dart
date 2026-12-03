@@ -153,6 +153,29 @@ void main() {
       expect(log.lines.single, contains('live view: could not show'));
     });
 
+    test('logs what the view did, for the diagnostics screen', () async {
+      setUpWith(on: true);
+      keeper.start();
+      await settle();
+      await keeper.resumed();
+      await turn(false);
+
+      expect(log.lines, [
+        'live view: started, reading 121',
+        'live view: updated, reading 121',
+        'live view: ended',
+      ]);
+    });
+
+    test('logs when the system has it turned off', () async {
+      setUpWith(on: true);
+      host.supported = LiveActivitySupport.turnedOffInSystem;
+      keeper.start();
+      await settle();
+
+      expect(log.lines, ['live view: turned off in iOS Settings']);
+    });
+
     test('shows the empty view when there is no reading yet', () async {
       setUpWith(on: true);
       readings = InMemoryGlucoseRepository();

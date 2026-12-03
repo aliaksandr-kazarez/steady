@@ -23,8 +23,9 @@ abstract interface class LiveActivityHost {
   Future<LiveActivitySupport> support();
 
   /// Shows [snapshot], starting the view if none is running (for example
-  /// after the system ended it, eight hours after it started).
-  Future<void> show(GlanceSnapshot snapshot);
+  /// after the system ended it, eight hours after it started). Answers
+  /// what it did, in a few words for the diagnostics log, or null.
+  Future<String?> show(GlanceSnapshot snapshot);
 
   /// Ends the view and takes it off the Lock Screen.
   Future<void> end();
@@ -39,7 +40,7 @@ final class NoLiveActivityHost implements LiveActivityHost {
       LiveActivitySupport.unsupported;
 
   @override
-  Future<void> show(GlanceSnapshot snapshot) async {}
+  Future<String?> show(GlanceSnapshot snapshot) async => null;
 
   @override
   Future<void> end() async {}

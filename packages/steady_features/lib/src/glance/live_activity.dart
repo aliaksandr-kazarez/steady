@@ -65,12 +65,21 @@ final class LiveActivityKeeper {
 
   Future<void> _show() async {
     try {
-      if (await host.support() != LiveActivitySupport.available) return;
+      final support = await host.support();
+      if (support != LiveActivitySupport.available) {
+        if (support == LiveActivitySupport.turnedOffInSystem) {
+          log?.add('live view', 'turned off in iOS Settings');
+        }
+        return;
+      }
       await feed.update();
       await feed.idle;
       final snapshot = feed.last;
       if (snapshot == null || !enabled) return;
-      await host.show(snapshot);
+      final did = await host.show(snapshot);
+      if (did != null) {
+        log?.add('live view', '$did, reading ${snapshot.valueText}');
+      }
     } on Object catch (e) {
       log?.add('live view', 'could not show: $e');
     }
@@ -79,6 +88,7 @@ final class LiveActivityKeeper {
   Future<void> _end() async {
     try {
       await host.end();
+      log?.add('live view', 'ended');
     } on Object catch (e) {
       log?.add('live view', 'could not end: $e');
     }

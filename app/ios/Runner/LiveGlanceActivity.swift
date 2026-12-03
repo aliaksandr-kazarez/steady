@@ -19,7 +19,8 @@ enum LiveGlanceActivity {
     return ActivityAuthorizationInfo().areActivitiesEnabled ? "available" : "turnedOff"
   }
 
-  /// Shows [json] (`GlanceSnapshot.toJson`), starting a view if none runs.
+  /// Shows [json] (`GlanceSnapshot.toJson`), starting a view if none runs,
+  /// and answers what it did for the diagnostics log.
   ///
   /// iOS starts a view only while the app is in front. When the app runs
   /// in the background (iOS can launch it there for new readings), a
@@ -27,25 +28,46 @@ enum LiveGlanceActivity {
   /// ending the old one first would leave none at all. A replacement is
   /// started before the old view ends, for the same reason.
   @MainActor
-  static func show(_ json: String) async throws {
-    guard #available(iOS 16.2, *) else { return }
+  static func show(_ json: String) async throws -> String {
+    guard #available(iOS 16.2, *) else { return "not on this iOS" }
     guard let glance = Glance.decode(Data(json.utf8)) else { throw LiveError.badSnapshot }
     let content = Self.content(glance)
     let running = Self.running()
     let inFront = UIApplication.shared.applicationState != .background
+    let others = Self.describeOthers(except: running)
     if let current = running.first,
       !inFront || Date().timeIntervalSince(current.attributes.startedAt) < renewAfter
     {
       await current.update(content)
       for extra in running.dropFirst() { await extra.end(nil, dismissalPolicy: .immediate) }
-      return
+      var did = "updated the view started at \(Self.clock(current.attributes.startedAt))"
+      if running.count > 1 { did += ", ended \(running.count - 1) extra" }
+      return did + others
     }
-    guard inFront else { return }
+    guard inFront else { return "in the background with no view running, started none" + others }
     let fresh = try Activity.request(
       attributes: LiveGlanceAttributes(startedAt: Date()), content: content, pushType: nil)
     for old in running where old.id != fresh.id {
       await old.end(nil, dismissalPolicy: .immediate)
     }
+    return (running.isEmpty ? "started" : "renewed (ended \(running.count))") + others
+  }
+
+  /// "; also listed: ended" for views iOS ended (8 h limit, or
+  /// dismissed by the person) that are not [running].
+  @available(iOS 16.2, *)
+  private static func describeOthers(except running: [Activity<LiveGlanceAttributes>]) -> String {
+    let ids = Set(running.map(\.id))
+    let others = Activity<LiveGlanceAttributes>.activities.filter { !ids.contains($0.id) }
+    guard !others.isEmpty else { return "" }
+    let states = others.map { "\($0.activityState)" }.joined(separator: ", ")
+    return "; also listed: \(states)"
+  }
+
+  private static func clock(_ date: Date) -> String {
+    let f = DateFormatter()
+    f.dateFormat = "HH:mm"
+    return f.string(from: date)
   }
 
   /// Updates a running view with [json]; starts nothing.
