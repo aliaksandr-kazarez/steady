@@ -1,5 +1,6 @@
 import ActivityKit
 import Foundation
+import UIKit
 
 /// Starts, updates and ends the live glucose view (a Live Activity drawn
 /// by LiveGlanceWidget.swift in the widget extension). Its content is the
@@ -19,21 +20,32 @@ enum LiveGlanceActivity {
   }
 
   /// Shows [json] (`GlanceSnapshot.toJson`), starting a view if none runs.
+  ///
+  /// iOS starts a view only while the app is in front. When the app runs
+  /// in the background (iOS can launch it there for new readings), a
+  /// running view is only updated, never replaced, and none is started:
+  /// ending the old one first would leave none at all. A replacement is
+  /// started before the old view ends, for the same reason.
+  @MainActor
   static func show(_ json: String) async throws {
     guard #available(iOS 16.2, *) else { return }
     guard let glance = Glance.decode(Data(json.utf8)) else { throw LiveError.badSnapshot }
     let content = Self.content(glance)
     let running = Self.running()
+    let inFront = UIApplication.shared.applicationState != .background
     if let current = running.first,
-      Date().timeIntervalSince(current.attributes.startedAt) < renewAfter
+      !inFront || Date().timeIntervalSince(current.attributes.startedAt) < renewAfter
     {
       await current.update(content)
       for extra in running.dropFirst() { await extra.end(nil, dismissalPolicy: .immediate) }
       return
     }
-    for old in running { await old.end(nil, dismissalPolicy: .immediate) }
-    _ = try Activity.request(
+    guard inFront else { return }
+    let fresh = try Activity.request(
       attributes: LiveGlanceAttributes(startedAt: Date()), content: content, pushType: nil)
+    for old in running where old.id != fresh.id {
+      await old.end(nil, dismissalPolicy: .immediate)
+    }
   }
 
   /// Updates a running view with [json]; starts nothing.
