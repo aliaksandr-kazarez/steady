@@ -36,7 +36,7 @@ struct LiveValue: View {
       .font(.system(size: size, weight: weight))
       .monospacedDigit()
       .tracking(size > 30 ? -1 : 0)
-      .foregroundColor(stale ? palette.labelTertiary : palette.forBand(state.bandValue))
+      .foregroundColor(stale || !state.hasReading ? palette.labelTertiary : palette.forBand(state.bandValue))
       .lineLimit(1)
       .minimumScaleFactor(0.6)
   }
@@ -85,6 +85,7 @@ struct LiveLockView: View {
       }
       .layoutPriority(1)
       if state.hasReading {
+        Spacer(minLength: 0)
         curve
           .frame(maxWidth: 132)
           .frame(height: 52)
