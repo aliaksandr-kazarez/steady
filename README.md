@@ -5,7 +5,7 @@
 <h1 align="center">Steady</h1>
 
 <p align="center">
-  <a href="https://apps.apple.com/us/app/steady-glucose-meal-log/id6841308834"><img src="site/app-store-badge.svg" height="48" alt="Download on the App Store"></a>
+  <a href="https://apps.apple.com/app/apple-store/id6841308834?pt=128240612&amp;ct=GitHub&amp;mt=8"><img src="site/app-store-badge.svg" height="48" alt="Download on the App Store"></a>
 </p>
 
 <p align="center">
