@@ -79,12 +79,10 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: latest-stable
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      # No cache: the build that gets signed starts from nothing restored.
+      - uses: ./.github/actions/setup-flutter
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          # No cache: the build that gets signed starts from nothing restored.
-          cache: false
       - run: flutter pub get
       - name: Leave out what this profile doesn't build
         run: |

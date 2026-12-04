@@ -5,7 +5,12 @@ runs), every workflow says which token permissions it needs (nothing falls
 back to a repository default), and no workflow uses pull_request_target,
 which runs with secrets on code from forks.
 
-Usage: python3 check_workflows.py [DIR]   (default: .github/workflows)
+Usage: python3 check_workflows.py [DIR]   (default: .github)
+
+Checks workflows and local actions (action.yml) under DIR, recursively.
+The rule is about every action that runs, so a third-party action that
+itself uses another action by tag can't be used either: GitHub refuses it
+when the repository requires pinned actions.
 """
 
 import pathlib
@@ -55,13 +60,13 @@ def check_text(name, text):
 
 def check_dir(path):
     problems = []
-    for f in sorted(pathlib.Path(path).glob("*.y*ml")):
+    for f in sorted(pathlib.Path(path).rglob("*.y*ml")):
         problems += check_text(f.name, f.read_text())
     return problems
 
 
 def main(argv):
-    path = argv[1] if len(argv) > 1 else ".github/workflows"
+    path = argv[1] if len(argv) > 1 else ".github"
     problems = check_dir(path)
     for p in problems:
         print(f"::error::{p}")
