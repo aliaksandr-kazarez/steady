@@ -8,9 +8,6 @@ import '../copy/range_copy.dart';
 import '../copy/shell_copy.dart';
 import 'redact.dart';
 
-/// Which Settings row opened the support screen.
-enum SupportKind { feedback, issue }
-
 /// The app and the phone it runs on, as the platform reports them.
 @immutable
 final class DeviceFacts {
@@ -136,7 +133,6 @@ final class SupportReportBuilder {
   /// The files, in the order they are shown and zipped. [log] is oldest
   /// first.
   List<SupportFile> files({
-    required SupportKind kind,
     required String message,
     required SupportChoices choices,
     required DateTime now,
@@ -145,7 +141,7 @@ final class SupportReportBuilder {
     String? sourceName,
   }) => [
     if (message.trim().isNotEmpty) SupportFile('message.txt', message.trim()),
-    if (choices.device) SupportFile('app.txt', _deviceText(kind, now)),
+    if (choices.device) SupportFile('app.txt', _deviceText(now)),
     if (choices.settings && settings != null)
       SupportFile('settings.txt', _settingsText(settings, sourceName)),
     if (choices.log)
@@ -155,8 +151,7 @@ final class SupportReportBuilder {
       ),
   ];
 
-  String _deviceText(SupportKind kind, DateTime now) => [
-    'Report: ${kind.name}',
+  String _deviceText(DateTime now) => [
     'Created: ${formatTimestamp(now)}',
     'App: Steady ${device.appVersion}',
     'Build type: ${device.profile.name} build',
@@ -175,10 +170,8 @@ final class SupportReportBuilder {
     'Get new reads online: ${_onOff(s.onlineReads)}',
   ].join('\n');
 
-  /// "Steady feedback, 26.12.1 (2612040512)".
-  String subject(SupportKind kind) =>
-      '${kind == SupportKind.feedback ? 'Steady feedback' : 'Steady issue report'}'
-      ', ${device.appVersion}';
+  /// "Steady support, 26.12.1 (2612040512)".
+  String get subject => 'Steady support, ${device.appVersion}';
 
   /// The message, with the version and phone under it when the person
   /// left those in.
@@ -192,7 +185,6 @@ final class SupportReportBuilder {
   /// The whole email: the zip goes along when anything besides the
   /// message was chosen.
   SupportEmail email({
-    required SupportKind kind,
     required String message,
     required SupportChoices choices,
     required List<SupportFile> files,
@@ -202,7 +194,7 @@ final class SupportReportBuilder {
     final attach = choices.any && files.any((f) => f.name != 'message.txt');
     return SupportEmail(
       to: supportAddress,
-      subject: subject(kind),
+      subject: subject,
       body: body(message, choices),
       attachment: attach ? zipFiles(files, maxBytes: maxBytes) : null,
       attachmentName: attach ? 'steady-report-${_stamp(now)}.zip' : null,

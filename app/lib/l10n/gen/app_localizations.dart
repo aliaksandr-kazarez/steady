@@ -415,7 +415,7 @@ abstract class AppLocalizations {
   /// No description provided for @learnLoadFailedBody.
   ///
   /// In en, this message translates to:
-  /// **'Close and reopen Steady. If it keeps happening, the diagnostics screen in Settings can help.'**
+  /// **'Close and reopen Steady. If it keeps happening, use Contact support in Settings.'**
   String get learnLoadFailedBody;
 
   /// No description provided for @learnEmpty.

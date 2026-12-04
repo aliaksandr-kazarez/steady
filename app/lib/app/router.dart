@@ -273,6 +273,9 @@ StatefulShellBranch _settings(
         ),
         GoRoute(
           path: 'diagnostics',
+          // Test builds only; people using a store build send the log
+          // through Contact support.
+          redirect: (_, _) => deps.flags.editable ? null : Routes.settings,
           pageBuilder: (context, state) => CupertinoPage(
             child: BlocProvider(
               create: (_) => DiagnosticsCubit(
@@ -287,27 +290,22 @@ StatefulShellBranch _settings(
             ),
           ),
         ),
-        for (final (path, kind) in [
-          ('feedback', SupportKind.feedback),
-          ('issue', SupportKind.issue),
-        ])
-          GoRoute(
-            path: path,
-            pageBuilder: (context, state) => CupertinoPage(
-              child: BlocProvider(
-                create: (_) => SupportCubit(
-                  kind: kind,
-                  device: deps.deviceFacts,
-                  mailer: deps.supportMailer,
-                  settings: deps.settings,
-                  catalog: deps.catalog,
-                  log: deps.log,
-                  clock: deps.clock,
-                )..start(),
-                child: const SupportScreen(),
-              ),
+        GoRoute(
+          path: 'support',
+          pageBuilder: (context, state) => CupertinoPage(
+            child: BlocProvider(
+              create: (_) => SupportCubit(
+                device: deps.deviceFacts,
+                mailer: deps.supportMailer,
+                settings: deps.settings,
+                catalog: deps.catalog,
+                log: deps.log,
+                clock: deps.clock,
+              )..start(),
+              child: const SupportScreen(),
             ),
           ),
+        ),
         GoRoute(
           path: 'flags',
           // Store builds have no such screen.

@@ -15,6 +15,7 @@ import 'package:steady_data/steady_data.dart';
 import 'package:steady_features/steady_features.dart';
 
 import 'report_sharer.dart';
+import 'site_sheet.dart';
 import 'support_mailer.dart';
 import 'app_version.dart';
 import 'content.dart';
@@ -58,6 +59,7 @@ class AppDependencies {
     WorkoutImportStore? glucoseExport,
     this.healthAccessUrl,
     UrlOpener? openUrl,
+    PageOpener? openPage,
     DiagnosticsLog? log,
     this.version = '0.1.0',
     this.syncEvery = const Duration(minutes: 5),
@@ -87,6 +89,7 @@ class AppDependencies {
        stepsImport = stepsImport ?? InMemoryWorkoutImportStore(),
        glucoseExport = glucoseExport ?? InMemoryWorkoutImportStore(),
        openUrl = openUrl ?? openInBrowser,
+       openPage = openPage ?? sitePageOpener(openUrl ?? openInBrowser),
        log = log ?? DiagnosticsLog(clock: clock);
 
   static Future<AppDependencies> fromEnvironment() async =>
@@ -324,6 +327,9 @@ class AppDependencies {
 
   /// Opens a web link outside the app. Tests pass a recorder.
   final UrlOpener openUrl;
+
+  /// Shows one of the app's own site pages in a sheet over the app.
+  final PageOpener openPage;
   final DiagnosticsLog log;
   final String version;
 

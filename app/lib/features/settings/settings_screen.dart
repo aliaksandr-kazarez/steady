@@ -108,42 +108,32 @@ class SettingsScreen extends StatelessWidget {
               footer: l.settingsVersion(version),
               children: [
                 GroupedRow(
-                  key: const Key('settings.feedback'),
-                  title: SupportCopy.feedbackRow,
+                  key: const Key('settings.contact'),
+                  title: SupportCopy.row,
                   trailing: const GroupedChevron(),
-                  onTap: () => context.push(Routes.feedback),
-                ),
-                GroupedRow(
-                  key: const Key('settings.issue'),
-                  title: SupportCopy.issueRow,
-                  trailing: const GroupedChevron(),
-                  onTap: () => context.push(Routes.issue),
+                  onTap: () => context.push(Routes.support),
                 ),
                 GroupedRow(
                   key: const Key('settings.support'),
                   title: l.settingsSupport,
                   trailing: const GroupedChevron(),
                   onTap: () =>
-                      AppScope.of(context).openUrl(SteadyLinks.support),
-                ),
-                GroupedRow(
-                  key: const Key('settings.diagnostics'),
-                  title: l.settingsDiagnostics,
-                  trailing: const GroupedChevron(),
-                  onTap: () => context.push(Routes.diagnostics),
-                ),
-                GroupedRow(
-                  key: const Key('settings.opensource'),
-                  title: OpenSourceCopy.settingsRow,
-                  trailing: const GroupedChevron(),
-                  onTap: () => context.push(Routes.openSource),
+                      AppScope.of(context)
+                          .openPage(context, SteadyLinks.support),
                 ),
                 GroupedRow(
                   key: const Key('settings.privacy'),
                   title: l.settingsPrivacy,
                   trailing: const GroupedChevron(),
                   onTap: () =>
-                      AppScope.of(context).openUrl(SteadyLinks.privacy),
+                      AppScope.of(context)
+                          .openPage(context, SteadyLinks.privacy),
+                ),
+                GroupedRow(
+                  key: const Key('settings.opensource'),
+                  title: OpenSourceCopy.settingsRow,
+                  trailing: const GroupedChevron(),
+                  onTap: () => context.push(Routes.openSource),
                 ),
               ],
             ),
@@ -153,6 +143,12 @@ class SettingsScreen extends StatelessWidget {
                 header: FeatureFlagsCopy.settingsHeader,
                 footer: FeatureFlagsCopy.settingsFooter,
                 children: [
+                  GroupedRow(
+                    key: const Key('settings.diagnostics'),
+                    title: l.settingsDiagnostics,
+                    trailing: const GroupedChevron(),
+                    onTap: () => context.push(Routes.diagnostics),
+                  ),
                   GroupedRow(
                     key: const Key('settings.flags'),
                     title: FeatureFlagsCopy.title,

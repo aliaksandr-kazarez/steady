@@ -293,7 +293,10 @@ void main() {
       ),
     );
     await useTallSurface(tester);
-    final deps = fakeDependencies(settings: onboarded);
+    final deps = fakeDependencies(
+      settings: onboarded,
+      flags: FeatureFlags(profile: BuildProfile.test),
+    );
     await tester.pumpSteadyApp(dependencies: deps);
     await tester.tapKey('tab.settings');
     await tester.tapKey('settings.diagnostics');

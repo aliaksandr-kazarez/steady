@@ -7,6 +7,7 @@ import 'package:steady_core/steady_core.dart';
 import 'package:steady_core/testing.dart';
 import 'package:steady_features/steady_features.dart';
 
+import '../../integration_test/flows/flow_helpers.dart';
 import '../helpers/fakes.dart';
 import '../helpers/pump_app.dart';
 import '../helpers/scripted_source.dart';
@@ -28,6 +29,7 @@ void main() {
     double textScale = 1,
     List<SourceOption> extra = const [],
     LicenseLoader? licenses,
+    FeatureFlags? flags,
   }) async {
     await usePhoneSurface(tester);
     await tester.pumpSteadyApp(
@@ -35,6 +37,7 @@ void main() {
         settings: settings,
         extraSources: extra,
         licenses: licenses,
+        flags: flags,
       ),
       brightness: brightness,
       textScale: textScale,
@@ -327,8 +330,13 @@ void main() {
     });
 
     testWidgets('diagnostics', (tester) async {
-      await open(tester, settings: onboarded);
+      await open(
+        tester,
+        settings: onboarded,
+        flags: FeatureFlags(profile: BuildProfile.test),
+      );
       await tester.tapKey('tab.settings');
+      await reveal(tester, find.byKey(const Key('settings.diagnostics')));
       await tester.tapKey('settings.diagnostics');
       await shot(tester, 'diagnostics');
       await tester.unmountApp();

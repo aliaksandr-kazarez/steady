@@ -61,7 +61,7 @@
   "libraryEmpty": "Nothing here yet",
   "libraryEmptyBody": "Short reads about glucose will be listed here.",
   "learnLoadFailed": "Could not load the reads",
-  "learnLoadFailedBody": "Close and reopen Steady. If it keeps happening, the diagnostics screen in Settings can help.",
+  "learnLoadFailedBody": "Close and reopen Steady. If it keeps happening, use Contact support in Settings.",
   "learnEmpty": "Not found",
   "learnEmptyBody": "This read is no longer here.",
   "learnDisclaimer": "General information from public health sources. Not medical advice. Talk with your care team about decisions.",

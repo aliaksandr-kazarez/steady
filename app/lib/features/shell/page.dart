@@ -100,7 +100,13 @@ class _SteadyPageState extends State<SteadyPage> {
               neutral: w.glow == null,
             ),
           ),
-          Positioned.fill(child: _content(context, back)),
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+              child: _content(context, back),
+            ),
+          ),
           if (hasBack && w.leading == null)
             // Content fades out under the pinned back button instead of
             // running into it.
@@ -178,25 +184,58 @@ class _SteadyPageState extends State<SteadyPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: ListView(
-              key: const Key('page.scroll'),
-              controller: _scroll,
-              padding: EdgeInsets.fromLTRB(
-                t.space.l,
-                t.space.s,
-                t.space.l,
-                t.space.xxxl,
-              ),
+            child: Stack(
               children: [
-                NavHeader(
-                  title: w.title,
-                  actions: w.actions,
-                  quiet: w.quietTitle,
-                  semanticTitle: w.semanticTitle,
-                  leading: back,
+                Positioned.fill(
+                  child: ListView(
+                    key: const Key('page.scroll'),
+                    controller: _scroll,
+                    // Scrolling or tapping outside a text field puts the
+                    // keyboard away.
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.fromLTRB(
+                      t.space.l,
+                      t.space.s,
+                      t.space.l,
+                      t.space.xxxl,
+                    ),
+                    children: [
+                      NavHeader(
+                        title: w.title,
+                        actions: w.actions,
+                        quiet: w.quietTitle,
+                        semanticTitle: w.semanticTitle,
+                        leading: back,
+                      ),
+                      SizedBox(height: t.space.l),
+                      ...w.children,
+                    ],
+                  ),
                 ),
-                SizedBox(height: t.space.l),
-                ...w.children,
+                // With a pinned button below, the list fades into it
+                // instead of being cut off flat.
+                if (w.bottom != null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: t.space.l,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              t.colors.background.withValues(alpha: 0),
+                              t.colors.background,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

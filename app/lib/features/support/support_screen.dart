@@ -8,7 +8,7 @@ import 'package:steady_ui/steady_ui.dart';
 
 import '../shell/page.dart';
 
-/// Send feedback and Report an issue: a message, what goes with it, a
+/// Contact support: a message, what goes with it, a
 /// look at every file, and the phone's mail app opens with it all filled
 /// in. When there is no mail app, the report is shared instead and the
 /// address can be copied.
@@ -21,6 +21,10 @@ class SupportScreen extends StatefulWidget {
 
 class _SupportScreenState extends State<SupportScreen> {
   final _message = TextEditingController();
+
+  /// While the message is being typed the keyboard is up: the button alone
+  /// stays above it, without its caption.
+  bool _typing = false;
 
   @override
   void dispose() {
@@ -62,7 +66,7 @@ class _SupportScreenState extends State<SupportScreen> {
           MailOutcome.cancelled || MailOutcome.unavailable || null => null,
         };
         return SteadyPage(
-          title: SupportCopy.title(state.kind),
+          title: SupportCopy.title,
           // Without a mail app, the one way on is the share sheet.
           bottom: state.needsShare
               ? PrimaryButton(
@@ -71,11 +75,28 @@ class _SupportScreenState extends State<SupportScreen> {
                   loading: state.busy,
                   onPressed: state.busy ? null : cubit.share,
                 )
-              : PrimaryButton(
-                  key: const Key('support.send'),
-                  label: SupportCopy.send,
-                  loading: state.busy,
-                  onPressed: state.canSend ? cubit.send : null,
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!_typing) ...[
+                      Text(
+                        SupportCopy.sendFooter,
+                        key: const Key('support.next'),
+                        textAlign: TextAlign.center,
+                        style: t.type.footnote.copyWith(
+                          color: t.colors.labelTertiary,
+                        ),
+                      ),
+                      SizedBox(height: t.space.s),
+                    ],
+                    PrimaryButton(
+                      key: const Key('support.send'),
+                      label: SupportCopy.send,
+                      loading: state.busy,
+                      onPressed: state.canSend ? cubit.send : null,
+                    ),
+                  ],
                 ),
           children: [
             if (note != null) ...[
@@ -94,14 +115,17 @@ class _SupportScreenState extends State<SupportScreen> {
               header: SupportCopy.messageHeader,
               footer: SupportCopy.messageFooter,
               children: [
-                TextFieldRow(
-                  key: const Key('support.message'),
-                  controller: _message,
-                  placeholder: SupportCopy.placeholder(state.kind),
-                  semanticLabel: SupportCopy.messageHeader,
-                  minLines: 5,
-                  maxLines: 12,
-                  onChanged: cubit.setMessage,
+                Focus(
+                  onFocusChange: (on) => setState(() => _typing = on),
+                  child: TextFieldRow(
+                    key: const Key('support.message'),
+                    controller: _message,
+                    placeholder: SupportCopy.placeholder,
+                    semanticLabel: SupportCopy.messageHeader,
+                    minLines: 5,
+                    maxLines: 12,
+                    onChanged: cubit.setMessage,
+                  ),
                 ),
               ],
             ),
@@ -109,7 +133,7 @@ class _SupportScreenState extends State<SupportScreen> {
             GroupedSection(
               key: const Key('support.include'),
               header: SupportCopy.includeHeader,
-              footer: SupportCopy.footer(state.kind),
+              footer: SupportCopy.includeFooter,
               children: [
                 toggle(
                   key: 'support.device',

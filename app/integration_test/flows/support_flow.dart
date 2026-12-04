@@ -9,10 +9,10 @@ import 'package:steady_features/steady_features.dart';
 import 'e2e_dependencies.dart';
 import 'flow_helpers.dart';
 
-/// Settings > Send feedback: write a message, add the diagnostics log,
+/// Settings > Contact support: write a message, add the diagnostics log,
 /// read every file before it goes, and the mail sheet opens addressed to
-/// support with the zip attached. Then Report an issue on a phone without
-/// Mail: the report is shared instead and the address can be copied.
+/// support with the zip attached. Then again on a phone without Mail: the
+/// report is shared instead and the address can be copied.
 ///
 /// Shared by `test/e2e/` and `integration_test/`.
 Future<void> sendFeedbackAndReportIssue(WidgetTester tester) async {
@@ -28,9 +28,10 @@ Future<void> sendFeedbackAndReportIssue(WidgetTester tester) async {
   deps.log.add('sync', 'failed for someone@example.com at 142 mg/dL');
   await startApp(tester, deps);
   await tapKey(tester, 'tab.settings');
-  await reveal(tester, find.byKey(const Key('settings.feedback')));
-  await tapKey(tester, 'settings.feedback');
-  expect(find.text('Send feedback'), findsWidgets);
+  await reveal(tester, find.byKey(const Key('settings.contact')));
+  await tapKey(tester, 'settings.contact');
+  expect(find.text('Contact support'), findsWidgets);
+  expect(find.text('Continue in Mail'), findsOneWidget);
 
   // Nothing to send without a message.
   await tapKey(tester, 'support.send');
@@ -64,7 +65,7 @@ Future<void> sendFeedbackAndReportIssue(WidgetTester tester) async {
   await tapKey(tester, 'support.send');
   final email = mailer.composed.single;
   expect(email.to, supportAddress);
-  expect(email.subject, startsWith('Steady feedback, '));
+  expect(email.subject, startsWith('Steady support, '));
   expect(email.body, startsWith('The week view is lovely.'));
   final zip = ZipDecoder().decodeBytes(email.attachment!);
   final names = zip.files.map((f) => f.name).toSet();
@@ -87,8 +88,7 @@ Future<void> sendFeedbackAndReportIssue(WidgetTester tester) async {
 
   // No mail account: share the report, copy the address.
   mailer.outcome = MailOutcome.unavailable;
-  await tapKey(tester, 'settings.issue');
-  expect(find.text('Report an issue'), findsWidgets);
+  await tapKey(tester, 'settings.contact');
   await tester.enterText(
     find.descendant(
       of: find.byKey(const Key('support.message')),
@@ -102,7 +102,7 @@ Future<void> sendFeedbackAndReportIssue(WidgetTester tester) async {
   expect(find.byKey(const Key('support.fallback')), findsOneWidget);
   expect(find.byKey(const Key('support.send')), findsNothing);
   await tapKey(tester, 'support.share');
-  expect(mailer.shared.single.subject, startsWith('Steady issue report, '));
+  expect(mailer.shared.single.subject, startsWith('Steady support, '));
   await tapKey(tester, 'support.copy');
   expect(find.text('Copied'), findsOneWidget);
   await endApp(tester);

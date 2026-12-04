@@ -98,21 +98,19 @@ void main() {
 
     test('only the message when nothing else is chosen', () {
       final files = builder.files(
-        kind: SupportKind.feedback,
         message: '  Love it  ',
         choices: const SupportChoices(device: false),
         now: _now,
       );
       expect(files, [const SupportFile('message.txt', 'Love it')]);
       final email = builder.email(
-        kind: SupportKind.feedback,
         message: 'Love it',
         choices: const SupportChoices(device: false),
         files: files,
         now: _now,
       );
       expect(email.to, 'support@nandefined.org');
-      expect(email.subject, 'Steady feedback, 26.12.1 (2612040512)');
+      expect(email.subject, 'Steady support, 26.12.1 (2612040512)');
       expect(email.body, 'Love it');
       expect(email.attachment, isNull);
     });
@@ -123,7 +121,6 @@ void main() {
       expect(choices.log, isFalse);
       expect(choices.settings, isFalse);
       final files = builder.files(
-        kind: SupportKind.issue,
         message: 'Chart is blank',
         choices: choices,
         now: _now,
@@ -134,13 +131,11 @@ void main() {
       expect(files[1].text, contains('App: Steady 26.12.1 (2612040512)'));
       expect(files[1].text, contains('Phone: iPhone16,2'));
       expect(files[1].text, contains('Build type: test build'));
-      expect(files[1].text, contains('Report: issue'));
     });
 
     test('every part, zipped, with the log redacted', () {
       const choices = SupportChoices(log: true, settings: true);
       final files = builder.files(
-        kind: SupportKind.issue,
         message: 'Sync stopped',
         choices: choices,
         now: _now,
@@ -155,13 +150,12 @@ void main() {
         'log.txt',
       ]);
       final email = builder.email(
-        kind: SupportKind.issue,
         message: 'Sync stopped',
         choices: choices,
         files: files,
         now: _now,
       );
-      expect(email.subject, 'Steady issue report, 26.12.1 (2612040512)');
+      expect(email.subject, 'Steady support, 26.12.1 (2612040512)');
       expect(email.body, contains('Sync stopped'));
       expect(email.body, contains('iOS 18.1 · iPhone16,2'));
       expect(email.attachmentName, 'steady-report-2612040712.zip');
@@ -200,15 +194,15 @@ void main() {
 
   test('the support copy holds no forbidden word', () {
     final all = [
-      for (final k in SupportKind.values) ...[
-        SupportCopy.title(k),
-        SupportCopy.placeholder(k),
-      ],
+      SupportCopy.title,
+      SupportCopy.placeholder,
+      SupportCopy.send,
+      SupportCopy.sendFooter,
       SupportCopy.messageFooter,
       SupportCopy.deviceDetail,
       SupportCopy.logDetail,
       SupportCopy.settingsDetail,
-      SupportCopy.footer(SupportKind.issue),
+      SupportCopy.includeFooter,
       SupportCopy.previewIntro('a zip'),
       SupportCopy.sent,
       SupportCopy.opened,
@@ -223,8 +217,7 @@ void main() {
     late _Mailer mailer;
     late DiagnosticsLog log;
 
-    SupportCubit cubit(SupportKind kind) => SupportCubit(
-      kind: kind,
+    SupportCubit cubit() => SupportCubit(
       device: _device,
       mailer: mailer,
       settings: InMemorySettingsStore(),
@@ -239,7 +232,7 @@ void main() {
     });
 
     test('needs a message before it can send', () async {
-      final c = cubit(SupportKind.feedback);
+      final c = cubit();
       await c.start();
       expect(c.state.canSend, isFalse);
       await c.send();
@@ -251,7 +244,7 @@ void main() {
     });
 
     test('the preview follows the switches', () async {
-      final c = cubit(SupportKind.issue)..setMessage('Hi');
+      final c = cubit()..setMessage('Hi');
       await c.start();
       expect(c.state.files.map((f) => f.name), ['message.txt', 'app.txt']);
       c.setLog(true);
@@ -271,7 +264,7 @@ void main() {
     });
 
     test('opens the mail sheet with what the preview shows', () async {
-      final c = cubit(SupportKind.issue)..setMessage('Blank chart');
+      final c = cubit()..setMessage('Blank chart');
       await c.start();
       c.setLog(true);
       await c.send();
@@ -286,17 +279,17 @@ void main() {
 
     test('offers the share sheet when no mail app can take it', () async {
       mailer.outcome = MailOutcome.unavailable;
-      final c = cubit(SupportKind.feedback)..setMessage('Idea');
+      final c = cubit()..setMessage('Idea');
       await c.start();
       await c.send();
       expect(c.state.needsShare, isTrue);
       await c.share();
-      expect(mailer.shared.single.subject, startsWith('Steady feedback'));
+      expect(mailer.shared.single.subject, startsWith('Steady support'));
     });
 
     test('a failing mail plugin also falls back to sharing', () async {
       mailer.throws = StateError('boom');
-      final c = cubit(SupportKind.feedback)..setMessage('Idea');
+      final c = cubit()..setMessage('Idea');
       await c.start();
       await c.send();
       expect(c.state.needsShare, isTrue);
@@ -304,7 +297,7 @@ void main() {
     });
 
     test('editing after a send clears the outcome', () async {
-      final c = cubit(SupportKind.feedback)..setMessage('Idea');
+      final c = cubit()..setMessage('Idea');
       await c.start();
       await c.send();
       expect(c.state.outcome, MailOutcome.sent);

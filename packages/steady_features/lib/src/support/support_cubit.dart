@@ -40,7 +40,6 @@ abstract interface class SupportMailer {
 @immutable
 final class SupportState {
   const SupportState({
-    required this.kind,
     this.message = '',
     this.choices = const SupportChoices(),
     this.files = const [],
@@ -49,7 +48,6 @@ final class SupportState {
     this.error,
   });
 
-  final SupportKind kind;
   final String message;
   final SupportChoices choices;
 
@@ -74,7 +72,6 @@ final class SupportState {
     MailOutcome? Function()? outcome,
     String? Function()? error,
   }) => SupportState(
-    kind: kind,
     message: message ?? this.message,
     choices: choices ?? this.choices,
     files: files ?? this.files,
@@ -84,19 +81,18 @@ final class SupportState {
   );
 }
 
-/// Send feedback and Report an issue: the person writes a message,
+/// Contact support: the person writes a message,
 /// chooses what goes with it, can read every file, and the phone's mail
 /// app opens with it all filled in. Nothing leaves the phone otherwise.
 final class SupportCubit extends Cubit<SupportState> {
   SupportCubit({
-    required SupportKind kind,
     required this.device,
     required this.mailer,
     required this.settings,
     required this.catalog,
     required this.log,
     required this.clock,
-  }) : super(SupportState(kind: kind));
+  }) : super(const SupportState());
 
   final DeviceFacts device;
   final SupportMailer mailer;
@@ -137,7 +133,6 @@ final class SupportCubit extends Cubit<SupportState> {
     emit(
       state.copyWith(
         files: _builder.files(
-          kind: state.kind,
           message: state.message,
           choices: state.choices,
           now: clock(),
@@ -152,7 +147,6 @@ final class SupportCubit extends Cubit<SupportState> {
   }
 
   SupportEmail _email() => _builder.email(
-    kind: state.kind,
     message: state.message,
     choices: state.choices,
     files: state.files,
@@ -202,18 +196,12 @@ final class SupportCubit extends Cubit<SupportState> {
 
 /// Every word of the support screens.
 abstract final class SupportCopy {
-  static const feedbackRow = 'Send feedback';
-  static const issueRow = 'Report an issue';
-  static const feedbackTitle = 'Send feedback';
-  static const issueTitle = 'Report an issue';
-
-  static String title(SupportKind k) =>
-      k == SupportKind.feedback ? feedbackTitle : issueTitle;
+  static const row = 'Contact support';
+  static const title = 'Contact support';
 
   static const messageHeader = 'Your message';
-  static String placeholder(SupportKind k) => k == SupportKind.feedback
-      ? 'Ideas, questions, what you like or miss'
-      : 'What happened, and what did you expect?';
+  static const placeholder =
+      'A question, an idea, or what went wrong and what you expected';
   static const messageFooter =
       'Please leave out health details you would rather not share.';
 
@@ -225,12 +213,8 @@ abstract final class SupportCopy {
   static const settings = 'Settings';
   static const settingsDetail = 'Units, target range, data source';
   static const includeFooter =
-      'No glucose readings or Health data are included. Nothing is sent '
-      'until you press Send in your email app.';
-  static const issueHint =
-      'For an issue, adding the log helps find the cause. ';
-  static String footer(SupportKind k) =>
-      '${k == SupportKind.issue ? issueHint : ''}$includeFooter';
+      'If something went wrong, adding the log helps find the cause. No '
+      'glucose readings or Health data are included.';
 
   static const preview = "See what's included";
   static const previewTitle = "What's included";
@@ -241,7 +225,11 @@ abstract final class SupportCopy {
   static String previewIntro(String name) =>
       'These files go with your email as $name.';
 
-  static const send = 'Write email';
+  /// Opens the phone's mail app with the email filled in.
+  static const send = 'Continue in Mail';
+  static const sendFooter =
+      'Mail opens with everything filled in. Nothing is sent until you '
+      'press Send there.';
   static const sent = 'Thanks. Your email is on its way.';
   static const saved = 'Saved to your drafts in Mail.';
   static const opened = 'Finish and send the email in your email app.';

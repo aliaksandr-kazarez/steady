@@ -82,7 +82,8 @@ Future<void> switchFeatureFlags(WidgetTester tester) async {
   await reveal(tester, find.byKey(const Key('settings.support')));
   expect(find.byKey(const Key('settings.support')), findsOneWidget);
   expect(find.byKey(const Key('settings.flags')), findsNothing);
-  expect(find.text('Test build'), findsNothing);
+  expect(find.byKey(const Key('settings.diagnostics')), findsNothing);
+  expect(find.text('Developer'), findsNothing);
   await tapKey(tester, 'settings.source');
   expect(find.byKey(const Key('source.librelinkup')), findsNothing);
   await endApp(tester);

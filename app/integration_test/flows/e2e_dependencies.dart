@@ -70,6 +70,8 @@ AppDependencies e2eDependencies({
     contentUpdater: contentUpdater,
     reads: reads,
     openUrl: openUrl,
+    // The site's pages open in a sheet in the app; flows record the link.
+    openPage: (_, url) async => openUrl?.call(url),
     workouts: workouts,
     workoutImport: workoutImport,
     sleep: sleep,

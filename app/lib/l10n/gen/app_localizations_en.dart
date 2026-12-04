@@ -185,7 +185,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnLoadFailedBody =>
-      'Close and reopen Steady. If it keeps happening, the diagnostics screen in Settings can help.';
+      'Close and reopen Steady. If it keeps happening, use Contact support in Settings.';
 
   @override
   String get learnEmpty => 'Not found';

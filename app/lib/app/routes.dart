@@ -25,11 +25,12 @@ abstract final class Routes {
   static const sources = '/settings/sources';
   static String sourceSetup(String sourceId) =>
       '/settings/sources/setup/$sourceId';
+
+  /// Test builds only.
   static const diagnostics = '/settings/diagnostics';
 
-  /// Send feedback and Report an issue: the same screen.
-  static const feedback = '/settings/feedback';
-  static const issue = '/settings/issue';
+  /// Contact support: a message and chosen files, by email.
+  static const support = '/settings/support';
 
   /// Test builds only.
   static const featureFlags = '/settings/flags';

@@ -9,11 +9,9 @@ abstract final class FeatureFlagsCopy {
   static const title = 'Feature flags';
 
   /// The Settings section that holds the row, shown only in test builds.
-  static const settingsHeader = 'Test build';
+  static const settingsHeader = 'Developer';
 
-  static const settingsFooter =
-      'Switch features that are still being tried, for testers only. '
-      'Not in App Store builds.';
+  static const settingsFooter = 'For testers only. Not in App Store builds.';
 
   static const reset = 'Reset all';
 

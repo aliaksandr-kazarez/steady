@@ -109,6 +109,8 @@ Future<void> connectDemoSource(WidgetTester tester) async {
       disclaimerAccepted: true,
       onboardingComplete: true,
     ),
+    // Diagnostics is in test builds only.
+    flags: FeatureFlags(profile: BuildProfile.test),
   );
   await startApp(tester, deps);
   expect(find.text('No glucose source'), findsOneWidget);
@@ -173,12 +175,12 @@ Future<void> helpPages(WidgetTester tester) async {
   expect(find.byKey(const Key('opensource.engineList')), findsOneWidget);
   await tapKey(tester, 'page.back');
   await tapKey(tester, 'page.back');
-  await tapKey(tester, 'settings.privacy');
   await tapKey(tester, 'settings.support');
+  await tapKey(tester, 'settings.privacy');
   expect(opened.map((u) => u.path), [
     '/steady-hq/steady',
-    '/steady/privacy/',
     '/steady/support/',
+    '/steady/privacy/',
   ]);
   await endApp(tester);
 }

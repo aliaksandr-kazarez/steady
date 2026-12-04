@@ -31,6 +31,7 @@ export 'src/report/clinic_report.dart';
 export 'src/report/report_cubit.dart';
 export 'src/settings/open_source.dart';
 export 'src/settings/settings_cubit.dart';
+export 'src/settings/site_pages.dart';
 export 'src/settings/workout_import_cubit.dart';
 export 'src/sources/active_source_sync.dart';
 export 'src/sources/setup_cubit.dart';
