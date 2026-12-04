@@ -106,21 +106,29 @@ Future<void> shareGlucoseReport(WidgetTester tester) async {
   expect(String.fromCharCodes(first.bytes.take(5)), '%PDF-');
   expect(find.text('The PDF could not be shared.'), findsNothing);
 
-  // The name field sits below the fold on a small phone; back up to the
-  // period switch.
-  final period = find.byKey(const Key('report.period'));
+  // The name field sits below the fold on a small phone, so the page is
+  // scrolled. Back up all the way: a switch that is only just in view can
+  // sit under the pinned top bar, where a tap lands on the back button.
+  final scroll = find
+      .descendant(
+        of: find.byKey(const Key('page.scroll')).last,
+        matching: find.byType(Scrollable),
+      )
+      .first;
   await tester.scrollUntilVisible(
-    period,
+    find.byKey(const Key('report.period')),
     -200,
-    scrollable: find
-        .descendant(
-          of: find.byKey(const Key('page.scroll')).last,
-          matching: find.byType(Scrollable),
-        )
-        .first,
+    scrollable: scroll,
   );
+  await tester.drag(scroll, const Offset(0, 2000));
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: period, matching: find.text('7D')));
+  final week = find.descendant(
+    of: find.byKey(const Key('report.period')),
+    matching: find.text('7D'),
+  );
+  // Fail here, not later, if anything still covers the switch.
+  expect(week.hitTestable(), findsOneWidget);
+  await tester.tap(week);
   await _loaded(tester);
   await _type(tester, name, '');
   await tapKey(tester, 'report.share');
