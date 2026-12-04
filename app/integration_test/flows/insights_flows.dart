@@ -92,12 +92,12 @@ Future<void> shareGlucoseReport(WidgetTester tester) async {
 
   expect(find.text('Share report'), findsWidgets);
   expect(find.byKey(const Key('report.numbers')), findsOneWidget);
+  final name = find.byKey(const Key('report.name'));
   await tester.tap(find.text('30D'));
-  await tester.pumpAndSettle();
+  await _loaded(tester);
   expect(find.textContaining('30 days: '), findsOneWidget);
 
-  await tester.enterText(find.byKey(const Key('report.name')), 'Sam Example');
-  await tester.pumpAndSettle();
+  await _type(tester, name, 'Sam Example');
   await tapKey(tester, 'report.share');
   await _until(tester, () => sharer.shared.isNotEmpty);
   final first = sharer.shared.single;
@@ -106,10 +106,23 @@ Future<void> shareGlucoseReport(WidgetTester tester) async {
   expect(String.fromCharCodes(first.bytes.take(5)), '%PDF-');
   expect(find.text('The PDF could not be shared.'), findsNothing);
 
-  await tester.tap(find.text('7D'));
+  // The name field sits below the fold on a small phone; back up to the
+  // period switch.
+  final period = find.byKey(const Key('report.period'));
+  await tester.scrollUntilVisible(
+    period,
+    -200,
+    scrollable: find
+        .descendant(
+          of: find.byKey(const Key('page.scroll')).last,
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
   await tester.pumpAndSettle();
-  await tester.enterText(find.byKey(const Key('report.name')), '');
-  await tester.pumpAndSettle();
+  await tester.tap(find.descendant(of: period, matching: find.text('7D')));
+  await _loaded(tester);
+  await _type(tester, name, '');
   await tapKey(tester, 'report.share');
   await _until(tester, () => sharer.shared.length == 2);
   expect(sharer.shared.last.fileName, endsWith('-7d.pdf'));
@@ -117,6 +130,23 @@ Future<void> shareGlucoseReport(WidgetTester tester) async {
   await tapKey(tester, 'page.back');
   expect(link, findsOneWidget);
   await endApp(tester);
+}
+
+/// Waits for a period switch to load: the page shows a spinner until the
+/// readings are read, which on a phone takes real time.
+Future<void> _loaded(WidgetTester tester) async {
+  final dates = find.byKey(const Key('report.dates'));
+  await _until(tester, () => dates.evaluate().isNotEmpty);
+}
+
+/// Scrolls [field] into view, since the page builds its rows lazily and a
+/// small screen leaves it below the fold, then types [text] into it.
+Future<void> _type(WidgetTester tester, Finder field, String text) async {
+  await reveal(tester, field);
+  await tester.ensureVisible(field);
+  await tester.pumpAndSettle();
+  await tester.enterText(field, text);
+  await tester.pumpAndSettle();
 }
 
 /// Lets real async work (font loading, PDF layout) finish until [done].
