@@ -27,6 +27,10 @@ abstract final class Routes {
       '/settings/sources/setup/$sourceId';
   static const diagnostics = '/settings/diagnostics';
 
+  /// Send feedback and Report an issue: the same screen.
+  static const feedback = '/settings/feedback';
+  static const issue = '/settings/issue';
+
   /// Test builds only.
   static const featureFlags = '/settings/flags';
   static const library = '/settings/library';

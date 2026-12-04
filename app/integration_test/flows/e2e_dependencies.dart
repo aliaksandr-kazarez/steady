@@ -20,6 +20,7 @@ AppDependencies e2eDependencies({
   AppSettings settings = const AppSettings(),
   List<SourceOption> extraSources = const [],
   ReportSharer? sharer,
+  SupportMailer? mailer,
   FakeClock? clock,
   List<LogEntry> logs = const [],
   ContentRepository? content,
@@ -78,6 +79,7 @@ AppDependencies e2eDependencies({
     healthAccessUrl: healthAccessUrl,
     licenses: licenses ?? () async => sampleLicenseNotices,
     reportSharer: sharer ?? RecordingSharer(),
+    supportMailer: mailer ?? RecordingMailer(),
     uiTick: null,
     glance: glance ?? const NoopGlancePublisher(),
     liveActivityHost: liveActivity ?? const NoLiveActivityHost(),
@@ -122,6 +124,25 @@ const sampleLicenseNotices = <LicenseNotice>[
 ];
 
 /// Stands in for the share sheet: keeps what was shared.
+/// Records support emails instead of opening Mail; [outcome] is how the
+/// person left the mail sheet.
+final class RecordingMailer implements SupportMailer {
+  RecordingMailer({this.outcome = MailOutcome.sent});
+
+  MailOutcome outcome;
+  final composed = <SupportEmail>[];
+  final shared = <SupportEmail>[];
+
+  @override
+  Future<MailOutcome> compose(SupportEmail email) async {
+    composed.add(email);
+    return outcome;
+  }
+
+  @override
+  Future<void> share(SupportEmail email) async => shared.add(email);
+}
+
 final class RecordingSharer implements ReportSharer {
   final shared = <({List<int> bytes, String fileName, String subject})>[];
 

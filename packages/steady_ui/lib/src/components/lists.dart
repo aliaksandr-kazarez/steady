@@ -701,6 +701,8 @@ class TextFieldRow extends StatelessWidget {
     this.obscureText = false,
     this.autofillHints,
     this.textInputAction,
+    this.minLines,
+    this.maxLines = 1,
   });
 
   final String placeholder;
@@ -724,6 +726,13 @@ class TextFieldRow extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final TextInputAction? textInputAction;
 
+  /// For a multi-line field, e.g. a message: [minLines] 5 and [maxLines]
+  /// null grows with the text.
+  final int? minLines;
+  final int? maxLines;
+
+  bool get _multiline => maxLines != 1;
+
   @override
   Widget build(BuildContext context) {
     final t = context.steady;
@@ -734,7 +743,10 @@ class TextFieldRow extends StatelessWidget {
       child: CupertinoTextField.borderless(
         controller: controller,
         placeholder: placeholder,
-        keyboardType: keyboardType,
+        keyboardType:
+            keyboardType ?? (_multiline ? TextInputType.multiline : null),
+        minLines: minLines,
+        maxLines: maxLines,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
         obscureText: obscureText,
@@ -752,7 +764,10 @@ class TextFieldRow extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: t.radii.rowHeight),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: t.space.l),
+        padding: EdgeInsets.symmetric(
+          horizontal: t.space.l,
+          vertical: _multiline ? t.space.m : 0,
+        ),
         child: Row(
           children: [
             if (title != null) ...[

@@ -8,6 +8,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  archive: ^4.7.1
   bloc: ^9.0.0
   meta: ^1.19.0
   steady_core:

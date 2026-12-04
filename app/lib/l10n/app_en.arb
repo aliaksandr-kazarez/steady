@@ -85,7 +85,7 @@
   "settingsHelpHeader": "Help",
   "settingsDiagnostics": "Diagnostics",
   "settingsPrivacy": "Privacy policy",
-  "settingsSupport": "Help and feedback",
+  "settingsSupport": "Questions and answers",
   "settingsVersion": "Version {version}",
   "@settingsVersion": { "placeholders": { "version": { "type": "String" } } },
 

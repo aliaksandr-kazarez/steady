@@ -40,19 +40,32 @@ import WidgetKit
 
   /// `steady/app` channel: `version()` answers the installed bundle's
   /// version and build number, which the release pipeline sets
-  /// (app_version.dart).
+  /// (app_version.dart); `device()` the system ("iOS 18.1") and the
+  /// model identifier ("iPhone16,2") for support reports.
   private func registerAppChannel(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "steady/app", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
-      guard call.method == "version" else {
+      switch call.method {
+      case "version":
+        let info = Bundle.main.infoDictionary ?? [:]
+        result([
+          "version": info["CFBundleShortVersionString"] as? String ?? "",
+          "build": info["CFBundleVersion"] as? String ?? "",
+        ])
+      case "device":
+        var system = utsname()
+        uname(&system)
+        let model = withUnsafeBytes(of: &system.machine) { raw in
+          String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
+        }
+        let device = UIDevice.current
+        result([
+          "system": "\(device.systemName) \(device.systemVersion)",
+          "model": model,
+        ])
+      default:
         result(FlutterMethodNotImplemented)
-        return
       }
-      let info = Bundle.main.infoDictionary ?? [:]
-      result([
-        "version": info["CFBundleShortVersionString"] as? String ?? "",
-        "build": info["CFBundleVersion"] as? String ?? "",
-      ])
     }
   }
 

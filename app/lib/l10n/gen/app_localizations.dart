@@ -553,7 +553,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSupport.
   ///
   /// In en, this message translates to:
-  /// **'Help and feedback'**
+  /// **'Questions and answers'**
   String get settingsSupport;
 
   /// No description provided for @settingsVersion.

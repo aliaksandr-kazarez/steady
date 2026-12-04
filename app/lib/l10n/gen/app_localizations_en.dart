@@ -257,7 +257,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacy => 'Privacy policy';
 
   @override
-  String get settingsSupport => 'Help and feedback';
+  String get settingsSupport => 'Questions and answers';
 
   @override
   String settingsVersion(String version) {

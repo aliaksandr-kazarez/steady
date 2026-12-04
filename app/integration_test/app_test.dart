@@ -17,6 +17,7 @@ import 'flows/librelinkup_flow.dart';
 import 'flows/log_flows.dart';
 import 'flows/range_flows.dart';
 import 'flows/shell_flows.dart';
+import 'flows/support_flow.dart';
 import 'flows/today_flows.dart';
 import 'flows/widget_flows.dart';
 import 'flows/workout_import_flow.dart';
@@ -76,6 +77,7 @@ void main() {
   testWidgets('live reading follows Settings', liveReadingFollowsSettings);
   testWidgets('save glucose to Apple Health', saveGlucoseToHealth);
   test('connect Apple Health', healthSourceFlow);
+  testWidgets('send feedback and report an issue', sendFeedbackAndReportIssue);
   testWidgets('switch feature flags', switchFeatureFlags);
   testWidgets('connect LibreLinkUp', connectLibreLinkUp);
 

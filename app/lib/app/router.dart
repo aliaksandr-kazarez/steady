@@ -24,6 +24,7 @@ import '../features/settings/target_range_screen.dart';
 import '../features/shell/tab_shell.dart';
 import '../features/sources/setup_screen.dart';
 import '../features/sources/sources_screen.dart';
+import '../features/support/support_screen.dart';
 import '../features/today/today_tab.dart';
 import 'dependencies.dart';
 import 'report_renderer.dart';
@@ -286,6 +287,27 @@ StatefulShellBranch _settings(
             ),
           ),
         ),
+        for (final (path, kind) in [
+          ('feedback', SupportKind.feedback),
+          ('issue', SupportKind.issue),
+        ])
+          GoRoute(
+            path: path,
+            pageBuilder: (context, state) => CupertinoPage(
+              child: BlocProvider(
+                create: (_) => SupportCubit(
+                  kind: kind,
+                  device: deps.deviceFacts,
+                  mailer: deps.supportMailer,
+                  settings: deps.settings,
+                  catalog: deps.catalog,
+                  log: deps.log,
+                  clock: deps.clock,
+                )..start(),
+                child: const SupportScreen(),
+              ),
+            ),
+          ),
         GoRoute(
           path: 'flags',
           // Store builds have no such screen.

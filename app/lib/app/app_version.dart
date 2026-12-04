@@ -42,3 +42,24 @@ String? _text(Object? value) {
   final s = value?.toString().trim();
   return s == null || s.isEmpty ? null : s;
 }
+
+/// The phone, for support reports: "iOS 18.1" and "iPhone16,2" from the
+/// platform (`device()` on `steady/app`), or what Dart knows when it has
+/// no answer (tests, older builds).
+Future<({String system, String model})> installedDevice({
+  MethodChannel channel = appChannel,
+  String fallbackSystem = '',
+}) async {
+  Map<Object?, Object?>? info;
+  try {
+    info = await channel.invokeMapMethod<Object?, Object?>('device');
+  } on Object {
+    info = null;
+  }
+  return (
+    system:
+        _text(info?['system']) ??
+        (fallbackSystem.isEmpty ? 'unknown' : fallbackSystem),
+    model: _text(info?['model']) ?? 'unknown',
+  );
+}

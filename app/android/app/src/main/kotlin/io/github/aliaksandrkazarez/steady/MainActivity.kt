@@ -22,10 +22,18 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         // `steady/app`: version() answers the installed app's version name
-        // and code, which the build sets (app_version.dart).
+        // and code, which the build sets (app_version.dart); device() the
+        // Android version and phone model, for support reports.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "steady/app")
             .setMethodCallHandler { call, result ->
-                if (call.method != "version") {
+                if (call.method == "device") {
+                    result.success(
+                        mapOf(
+                            "system" to "Android ${Build.VERSION.RELEASE}",
+                            "model" to "${Build.MANUFACTURER} ${Build.MODEL}",
+                        ),
+                    )
+                } else if (call.method != "version") {
                     result.notImplemented()
                 } else {
                     val info = packageManager.getPackageInfo(packageName, 0)

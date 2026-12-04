@@ -13,6 +13,7 @@ import '../../integration_test/flows/librelinkup_flow.dart';
 import '../../integration_test/flows/log_flows.dart';
 import '../../integration_test/flows/range_flows.dart';
 import '../../integration_test/flows/shell_flows.dart';
+import '../../integration_test/flows/support_flow.dart';
 import '../../integration_test/flows/today_flows.dart';
 import '../../integration_test/flows/widget_flows.dart';
 import '../../integration_test/flows/workout_import_flow.dart';
@@ -41,6 +42,10 @@ void main() {
     onPhone(seeLiveValueAndScrubDay),
   );
   test('connect Apple Health', healthSourceFlow);
+  testWidgets(
+    'send feedback and report an issue',
+    onPhone(sendFeedbackAndReportIssue),
+  );
   testWidgets('switch feature flags', onPhone(switchFeatureFlags));
   testWidgets('connect LibreLinkUp', onPhone(connectLibreLinkUp));
   testWidgets('log a meal from Home', onPhone(logMealFromHome));

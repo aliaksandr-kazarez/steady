@@ -15,6 +15,7 @@ import 'package:steady_data/steady_data.dart';
 import 'package:steady_features/steady_features.dart';
 
 import 'report_sharer.dart';
+import 'support_mailer.dart';
 import 'app_version.dart';
 import 'content.dart';
 import 'file_key_value_store.dart';
@@ -63,6 +64,11 @@ class AppDependencies {
     this.uiTick = const Duration(minutes: 1),
     this.onDispose,
     this.reportSharer = const SystemReportSharer(),
+    this.supportMailer = const SystemSupportMailer(),
+    this.system = 'iOS 18.1',
+    this.model = 'iPhone16,2',
+    this.locale = 'en_US',
+    this.timeZone = 'UTC',
     this.startRoutes = const [],
     LicenseLoader? licenses,
     ShippedSoftware? shipped,
@@ -168,6 +174,11 @@ class AppDependencies {
     final libreLinkUp = offerLibreLinkUp(flags, active)
         ? await _libreLinkUpSource(clock, log)
         : null;
+    final device = await installedDevice(
+      fallbackSystem: kIsWeb
+          ? ''
+          : '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+    );
     return AppDependencies(
       clock: clock,
       catalog: SourceCatalog(_productionSources(clock, health, libreLinkUp)),
@@ -200,6 +211,10 @@ class AppDependencies {
       // The installed app's own version and build, e.g. "26.12.1
       // (2612022045)": the release pipeline sets them (app_version.dart).
       version: await installedVersion(),
+      system: device.system,
+      model: device.model,
+      locale: kIsWeb ? 'unknown' : Platform.localeName,
+      timeZone: _timeZone(clock()),
       onDispose: storage.close,
       glance: _platformGlance(),
       liveActivityHost: _platformLiveActivity(),
@@ -323,6 +338,27 @@ class AppDependencies {
 
   /// Opens the share sheet for a glucose report PDF.
   final ReportSharer reportSharer;
+
+  /// Opens a new support email, or the share sheet when there is no mail
+  /// app.
+  final SupportMailer supportMailer;
+
+  /// The phone, for support reports: "iOS 18.1", "iPhone16,2", "en_GB",
+  /// "CET, UTC+01:00". Fixed values in tests.
+  final String system;
+  final String model;
+  final String locale;
+  final String timeZone;
+
+  /// What a support report says about the app and the phone.
+  DeviceFacts get deviceFacts => DeviceFacts(
+    appVersion: version,
+    profile: flags.profile,
+    system: system,
+    model: model,
+    locale: locale,
+    timeZone: timeZone,
+  );
 
   /// Where the app opens instead of its usual first screen: the first
   /// route is gone to, the rest pushed on top. Empty for the usual start.
@@ -729,4 +765,13 @@ class AppScope extends InheritedWidget {
   @override
   bool updateShouldNotify(AppScope oldWidget) =>
       dependencies != oldWidget.dependencies;
+}
+
+/// "CET, UTC+01:00": the zone's short name and its offset now.
+String _timeZone(DateTime now) {
+  final o = now.timeZoneOffset;
+  final sign = o.isNegative ? '-' : '+';
+  final m = o.inMinutes.abs();
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${now.timeZoneName}, UTC$sign${two(m ~/ 60)}:${two(m % 60)}';
 }

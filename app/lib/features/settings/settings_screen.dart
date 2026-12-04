@@ -108,6 +108,25 @@ class SettingsScreen extends StatelessWidget {
               footer: l.settingsVersion(version),
               children: [
                 GroupedRow(
+                  key: const Key('settings.feedback'),
+                  title: SupportCopy.feedbackRow,
+                  trailing: const GroupedChevron(),
+                  onTap: () => context.push(Routes.feedback),
+                ),
+                GroupedRow(
+                  key: const Key('settings.issue'),
+                  title: SupportCopy.issueRow,
+                  trailing: const GroupedChevron(),
+                  onTap: () => context.push(Routes.issue),
+                ),
+                GroupedRow(
+                  key: const Key('settings.support'),
+                  title: l.settingsSupport,
+                  trailing: const GroupedChevron(),
+                  onTap: () =>
+                      AppScope.of(context).openUrl(SteadyLinks.support),
+                ),
+                GroupedRow(
                   key: const Key('settings.diagnostics'),
                   title: l.settingsDiagnostics,
                   trailing: const GroupedChevron(),
@@ -125,13 +144,6 @@ class SettingsScreen extends StatelessWidget {
                   trailing: const GroupedChevron(),
                   onTap: () =>
                       AppScope.of(context).openUrl(SteadyLinks.privacy),
-                ),
-                GroupedRow(
-                  key: const Key('settings.support'),
-                  title: l.settingsSupport,
-                  trailing: const GroupedChevron(),
-                  onTap: () =>
-                      AppScope.of(context).openUrl(SteadyLinks.support),
                 ),
               ],
             ),
