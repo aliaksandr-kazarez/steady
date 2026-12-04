@@ -7,7 +7,8 @@ import 'package:steady_ui/steady_ui.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../shell/page.dart';
 
-/// Source status, sync cursor, the newest raw readings and the local log,
+/// Source status, sync cursor, reading counts and the local log (never a
+/// reading's value),
 /// with a Copy action for sharing when troubleshooting.
 class DiagnosticsScreen extends StatelessWidget {
   const DiagnosticsScreen({super.key});
@@ -57,13 +58,6 @@ class DiagnosticsScreen extends StatelessWidget {
                           trailing: Flexible(child: GroupedValue(f.value)),
                         ),
                     ],
-                  ),
-                  SizedBox(height: t.space.xxl),
-                  SectionHeader(l.diagnosticsSamplesHeader, inset: t.space.l),
-                  lines(
-                    'diagnostics.samples',
-                    state.samples,
-                    l.diagnosticsNoSamples,
                   ),
                   SizedBox(height: t.space.xxl),
                   SectionHeader(l.diagnosticsLogHeader, inset: t.space.l),

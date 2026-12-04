@@ -105,8 +105,6 @@
 
   "diagnosticsTitle": "Diagnostics",
   "diagnosticsSourceHeader": "Source and sync",
-  "diagnosticsSamplesHeader": "Latest readings",
-  "diagnosticsNoSamples": "No readings stored yet.",
   "diagnosticsLogHeader": "Log",
   "diagnosticsNoLog": "Nothing logged yet.",
   "diagnosticsFooter": "This report stays on your phone. Copy it to share it with someone helping you troubleshoot.",

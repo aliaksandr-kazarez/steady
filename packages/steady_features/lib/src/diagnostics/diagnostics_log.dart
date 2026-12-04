@@ -6,6 +6,7 @@ import 'package:steady_core/steady_core.dart';
 
 import '../copy/shell_copy.dart';
 import '../sources/sources_cubit.dart';
+import '../support/redact.dart';
 
 @immutable
 final class LogLine {
@@ -20,7 +21,10 @@ final class LogLine {
 
 /// A local, in-memory ring buffer of shell events (source status changes,
 /// setup steps, sync results) for the diagnostics screen. It never leaves
-/// the device unless the person copies it.
+/// the device unless the person copies or emails it, so it holds events,
+/// states and counts, never readings: every line is redacted on the way in
+/// (glucose values, email addresses, tokens, ids), as a second net behind
+/// callers that log no values.
 final class DiagnosticsLog implements DiagnosticsSink {
   DiagnosticsLog({required this.clock, this.capacity = 500});
 
@@ -35,7 +39,7 @@ final class DiagnosticsLog implements DiagnosticsSink {
 
   @override
   void add(String tag, String message) {
-    _lines.addLast(LogLine(clock(), tag, message));
+    _lines.addLast(LogLine(clock(), tag, redact(message)));
     while (_lines.length > capacity) {
       _lines.removeFirst();
     }

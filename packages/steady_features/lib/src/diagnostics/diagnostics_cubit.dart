@@ -31,7 +31,6 @@ final class DiagnosticsState {
   const DiagnosticsState({
     this.loading = true,
     this.source = const [],
-    this.samples = const [],
     this.log = const [],
   });
 
@@ -39,10 +38,6 @@ final class DiagnosticsState {
 
   /// Facts about the active source and its sync.
   final List<DiagnosticsFact> source;
-
-  /// The newest stored readings, newest first, as
-  /// "HH:mm:ss  value unit  kind" lines.
-  final List<String> samples;
 
   /// Newest log lines first.
   final List<String> log;
@@ -52,16 +47,14 @@ final class DiagnosticsState {
     'Steady diagnostics',
     ...source.map((f) => f.toString()),
     '',
-    'Latest readings (${samples.length}):',
-    ...samples,
-    '',
     'Log:',
     ...log,
   ].join('\n');
 }
 
 /// Collects what is needed to troubleshoot a source on a device: its status
-/// and capabilities, the sync cursor, the last raw readings and the log.
+/// and capabilities, the sync cursor, how many readings arrived, and the
+/// log. Never a reading's value: the report can be copied and shared.
 final class DiagnosticsCubit extends Cubit<DiagnosticsState> {
   DiagnosticsCubit({
     required this.catalog,
@@ -70,7 +63,6 @@ final class DiagnosticsCubit extends Cubit<DiagnosticsState> {
     required this.log,
     required this.clock,
     this.syncState,
-    this.sampleCount = 30,
   }) : super(const DiagnosticsState()) {
     for (final o in catalog.options) {
       _subs.add(
@@ -89,7 +81,6 @@ final class DiagnosticsCubit extends Cubit<DiagnosticsState> {
   final DiagnosticsLog log;
   final SyncStateStore? syncState;
   final Clock clock;
-  final int sampleCount;
   final _status = <SourceId, SourceStatus>{};
   final _subs = <StreamSubscription<SourceStatus>>[];
 
@@ -102,7 +93,6 @@ final class DiagnosticsCubit extends Cubit<DiagnosticsState> {
       DiagnosticsFact('Units', s.unit.label),
       DiagnosticsFact('Target range', ShellCopy.range(s.targetRange, s.unit)),
     ];
-    var samples = <String>[];
     if (option != null) {
       final src = option.source;
       final status = _status[src.id] ?? const SourceStatus.connecting();
@@ -119,7 +109,7 @@ final class DiagnosticsCubit extends Cubit<DiagnosticsState> {
         facts.addAll([
           DiagnosticsFact(
             'Sync cursor',
-            sync.cursor == null ? 'none' : formatTimestamp(sync.cursor!),
+            sync.cursor == null ? 'none' : formatAgo(sync.cursor!, now),
           ),
           DiagnosticsFact(
             'Last sync',
@@ -142,19 +132,12 @@ final class DiagnosticsCubit extends Cubit<DiagnosticsState> {
           DiagnosticsFact('Newest reading', formatAgo(raw.last.time, now)),
         );
       }
-      samples = [
-        for (final r in raw.reversed.take(sampleCount))
-          '${formatTimestamp(r.time).substring(11)}  '
-              '${s.unit.format(r.mgdl)} ${s.unit.label}  ${r.kind.name}'
-              '${r.trend == null ? '' : '  ${r.trend!.name}'}',
-      ];
     }
     if (isClosed) return;
     emit(
       DiagnosticsState(
         loading: false,
         source: facts,
-        samples: samples,
         log: [for (final l in log.lines.reversed) l.toString()],
       ),
     );

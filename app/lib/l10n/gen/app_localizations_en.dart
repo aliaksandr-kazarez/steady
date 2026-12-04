@@ -311,12 +311,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagnosticsSourceHeader => 'Source and sync';
 
   @override
-  String get diagnosticsSamplesHeader => 'Latest readings';
-
-  @override
-  String get diagnosticsNoSamples => 'No readings stored yet.';
-
-  @override
   String get diagnosticsLogHeader => 'Log';
 
   @override

@@ -382,7 +382,16 @@ void main() {
       expect(log.lines.map((l) => l.message), ['2', '3']);
     });
 
-    test('reports source facts, samples and the log', () async {
+    test('takes values and secrets out of every line', () {
+      final log = DiagnosticsLog(clock: () => _t0)
+        ..add('export', 'save failed: 142 mg/dL for sam@example.com');
+      expect(
+        log.lines.single.message,
+        'save failed: [value] mg/dL for [email]',
+      );
+    });
+
+    test('reports source facts and the log, never a reading', () async {
       final a = FakeGlucoseSource();
       final repo = InMemoryGlucoseRepository(
         readings: [
@@ -404,7 +413,6 @@ void main() {
         log: log,
         clock: () => _t0,
         syncState: sync,
-        sampleCount: 3,
       );
       await c.refresh();
       final facts = {for (final f in c.state.source) f.label: f.value};
@@ -413,9 +421,12 @@ void main() {
       expect(facts['Status'], 'Connected');
       expect(facts['Readings, last 24 h'], '5');
       expect(facts['Last sync'], 'just now');
-      expect(c.state.samples, hasLength(3));
-      expect(c.state.samples.first, contains('100 mg/dL'));
       expect(c.state.report, contains('[sync] hello'));
+      for (var i = 0; i < 5; i++) {
+        expect(c.state.report, isNot(contains('${100 + i}')));
+      }
+      // When readings arrived is said as an age, never as a time.
+      expect(facts['Sync cursor'], 'just now');
       await c.close();
     });
 
@@ -429,7 +440,6 @@ void main() {
       );
       await c.refresh();
       expect(c.state.source.first.value, 'None');
-      expect(c.state.samples, isEmpty);
     });
   });
 }

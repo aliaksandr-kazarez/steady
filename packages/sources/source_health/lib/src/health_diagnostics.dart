@@ -58,7 +58,9 @@ final class HealthDiagnostics {
     lastError: lastError != null ? lastError() : this.lastError,
   );
 
-  /// A flat map for the copyable diagnostics log.
+  /// A flat map for the diagnostics log: states, times of fetches and
+  /// counts only. Never a reading's value or time, and never the names of
+  /// the apps that wrote them: the log can be shared.
   Map<String, Object?> toJson() => {
     'platform': platform.label,
     'status': status.state.name,
@@ -71,11 +73,10 @@ final class HealthDiagnostics {
         ? null
         : '${lastWindow!.start.toIso8601String()} '
               '${lastWindow!.end.toIso8601String()}',
-    'lastReport': lastReport?.toJson(),
-    'newestReading': newestReading == null
+    'lastReport': lastReport == null
         ? null
-        : '${newestReading!.time.toIso8601String()} '
-              '${newestReading!.mgdl} mg/dL',
+        : {...lastReport!.toJson(), 'writers': lastReport!.writers.length},
+    'hasReadings': newestReading != null,
     'lastError': lastError,
   };
 }

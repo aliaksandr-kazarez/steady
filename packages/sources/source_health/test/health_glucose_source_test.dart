@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:source_health/source_health.dart';
 import 'package:source_health/testing.dart';
@@ -268,6 +270,13 @@ void main() {
       expect(json['platform'], 'Apple Health');
       expect(json['access'], 'unknown');
       expect((json['lastReport']! as Map)['userEntered'], 1);
+      // Shareable: counts only, no values, times of readings or app names.
+      expect((json['lastReport']! as Map)['writers'], 1);
+      expect(json['hasReadings'], isTrue);
+      final text = jsonEncode(json);
+      expect(text, isNot(contains('Sensor app')));
+      expect(text, isNot(contains('mg/dL')));
+      expect(text, isNot(contains(d.newestReading!.time.toIso8601String())));
     });
 
     test('disconnect forgets setup but leaves system access alone', () async {

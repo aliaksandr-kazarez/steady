@@ -652,18 +652,6 @@ abstract class AppLocalizations {
   /// **'Source and sync'**
   String get diagnosticsSourceHeader;
 
-  /// No description provided for @diagnosticsSamplesHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Latest readings'**
-  String get diagnosticsSamplesHeader;
-
-  /// No description provided for @diagnosticsNoSamples.
-  ///
-  /// In en, this message translates to:
-  /// **'No readings stored yet.'**
-  String get diagnosticsNoSamples;
-
   /// No description provided for @diagnosticsLogHeader.
   ///
   /// In en, this message translates to:

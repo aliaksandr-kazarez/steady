@@ -43,14 +43,15 @@ final class LluDiagnostics {
     lastError: lastError != null ? lastError() : this.lastError,
   );
 
+  /// For the diagnostics log, which can be shared: never a reading's value
+  /// or time.
   Map<String, Object?> toJson() => {
     'status': status.state.name,
     if (status.error != null) 'error': status.error!.name,
     'region': region ?? 'global',
     if (lastFetchAt != null) 'lastFetchAt': lastFetchAt!.toIso8601String(),
     if (graphPoints != null) 'graphPoints': graphPoints,
-    if (newestReading != null)
-      'newestReading': newestReading!.toIso8601String(),
+    'hasReadings': newestReading != null,
     if (lastError != null) 'lastError': lastError,
   };
 
