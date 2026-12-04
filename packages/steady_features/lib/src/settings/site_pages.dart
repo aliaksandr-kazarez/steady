@@ -14,7 +14,7 @@ enum SiteLink {
 
 /// Words of the in-app page sheet.
 abstract final class SitePageCopy {
-  static const done = 'Done';
+  static const close = 'Close';
   static const failed =
       'This page could not load. Check your connection, then reload.';
   static const retry = 'Reload';

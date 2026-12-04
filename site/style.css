@@ -1,5 +1,5 @@
 :root {
-  --bg: #f7f7f5;
+  --bg: #ffffff;
   --text: #1c1c1e;
   --muted: #6c6c70;
   --line: #e2e2e0;
@@ -7,7 +7,7 @@
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #111112; --text: #f2f2f2; --muted: #a0a0a6; --line: #2c2c2e; --accent: #5fc596; }
+  :root { --bg: #000000; --text: #f2f2f2; --muted: #a0a0a6; --line: #2c2c2e; --accent: #5fc596; }
 }
 * { box-sizing: border-box; }
 body {

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:steady_features/steady_features.dart';
 import 'package:steady_ui/steady_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -13,12 +15,14 @@ import 'links.dart';
 typedef PageOpener = Future<void> Function(BuildContext context, Uri url);
 
 /// The real [PageOpener]: the page in a sheet over the app, with no browser
-/// bar; swiping down closes it. Links to other pages of the site stay in
+/// bar and nothing around it but a grabber; pulling the grabber down closes
+/// it. The site's own colors are the app's, light or dark with the phone. Links to other pages of the site stay in
 /// the sheet ([siteLink]); every other link (another site, an email
 /// address) goes to the phone's own app for it through [outside].
 PageOpener sitePageOpener(UrlOpener outside) =>
     (context, url) => showCupertinoSheet<void>(
       context: context,
+      hasPlatformViews: true,
       scrollableBuilder: (context, controller) =>
           _SiteSheet(url: url, outside: outside),
     );
@@ -86,22 +90,69 @@ class _SiteSheetState extends State<_SiteSheet> {
   Widget build(BuildContext context) {
     final t = context.steady;
     final c = t.colors;
+    unawaited(_web.setBackgroundColor(c.background));
     return ColoredBox(
       color: c.background,
-      child: Column(
+      child: Stack(
         children: [
-          // The web page takes every drag inside it, so the sheet is
-          // pulled down from this bar, or closed with Done.
-          SizedBox(
-            height: 52,
-            child: Stack(
-              children: [
-                Align(
+          Positioned.fill(
+            child: WebViewWidget(
+              controller: _web,
+              // The page takes every touch on it, so it scrolls; the sheet
+              // would otherwise read each vertical drag as a pull down.
+              gestureRecognizers: {
+                Factory<OneSequenceGestureRecognizer>(
+                  EagerGestureRecognizer.new,
+                ),
+              },
+            ),
+          ),
+          if (_loading) const Center(child: CupertinoActivityIndicator()),
+          if (_failed)
+            Positioned.fill(
+              child: ColoredBox(
+                color: c.background,
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(t.space.xl),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          SitePageCopy.failed,
+                          textAlign: TextAlign.center,
+                          style: t.type.body.copyWith(color: c.labelSecondary),
+                        ),
+                        SizedBox(height: t.space.m),
+                        PlainButton(
+                          label: SitePageCopy.retry,
+                          onPressed: _reload,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          // The grabber, over the page's own top margin: the sheet is
+          // pulled down from here (the page keeps every other drag).
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 28,
+            child: Semantics(
+              button: true,
+              label: SitePageCopy.close,
+              child: GestureDetector(
+                key: const Key('site.grabber'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(context).maybePop(),
+                child: Align(
                   alignment: Alignment.topCenter,
                   child: Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Container(
-                      key: const Key('site.grabber'),
                       width: 36,
                       height: 5,
                       decoration: BoxDecoration(
@@ -111,53 +162,7 @@ class _SiteSheetState extends State<_SiteSheet> {
                     ),
                   ),
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: EdgeInsets.only(right: t.space.l),
-                    child: PlainButton(
-                      key: const Key('site.done'),
-                      label: SitePageCopy.done,
-                      emphasized: true,
-                      onPressed: () => Navigator.of(context).maybePop(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Stack(
-              children: [
-                WebViewWidget(controller: _web),
-                if (_loading) const Center(child: CupertinoActivityIndicator()),
-                if (_failed)
-                  ColoredBox(
-                    color: c.background,
-                    child: Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(t.space.xl),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              SitePageCopy.failed,
-                              textAlign: TextAlign.center,
-                              style: t.type.body.copyWith(
-                                color: c.labelSecondary,
-                              ),
-                            ),
-                            SizedBox(height: t.space.m),
-                            PlainButton(
-                              label: SitePageCopy.retry,
-                              onPressed: _reload,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+              ),
             ),
           ),
         ],

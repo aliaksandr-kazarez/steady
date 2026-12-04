@@ -45,7 +45,7 @@ void main() {
 
   test('the sheet copy holds no forbidden word', () {
     for (final text in [
-      SitePageCopy.done,
+      SitePageCopy.close,
       SitePageCopy.failed,
       SitePageCopy.retry,
     ]) {
