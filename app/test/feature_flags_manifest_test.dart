@@ -40,6 +40,6 @@ void main() {
       ),
       'test build: librelinkup=off (changed)',
     );
-    expect(describeFlags(FeatureFlags.store()), 'store build: librelinkup=off');
+    expect(describeFlags(FeatureFlags.store()), 'store build: librelinkup=on');
   });
 }

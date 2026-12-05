@@ -82,8 +82,8 @@ void main() {
       expect(flags.isOverridden(_notBuilt), isFalse);
     });
 
-    test('store() hides LibreLinkUp from new setups', () {
-      expect(FeatureFlags.store().isOn(SteadyFlags.libreLinkUp), isFalse);
+    test('LibreLinkUp is offered to new setups in every build', () {
+      expect(FeatureFlags.store().isOn(SteadyFlags.libreLinkUp), isTrue);
       expect(
         FeatureFlags(profile: BuildProfile.test).isOn(SteadyFlags.libreLinkUp),
         isTrue,

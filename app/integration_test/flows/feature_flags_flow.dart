@@ -76,8 +76,8 @@ Future<void> switchFeatureFlags(WidgetTester tester) async {
   expect(await store.read(), isEmpty);
   await endApp(tester);
 
-  // A store build: no Test build section, store defaults.
-  await store.write('librelinkup', true);
+  // A store build: no Test build section, store defaults (overrides ignored).
+  await store.write('librelinkup', false);
   await launch(BuildProfile.store);
   await reveal(tester, find.byKey(const Key('settings.support')));
   expect(find.byKey(const Key('settings.support')), findsOneWidget);
@@ -85,6 +85,6 @@ Future<void> switchFeatureFlags(WidgetTester tester) async {
   expect(find.byKey(const Key('settings.diagnostics')), findsNothing);
   expect(find.text('Developer'), findsNothing);
   await tapKey(tester, 'settings.source');
-  expect(find.byKey(const Key('source.librelinkup')), findsNothing);
+  expect(find.byKey(const Key('source.librelinkup')), findsOneWidget);
   await endApp(tester);
 }

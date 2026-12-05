@@ -58,7 +58,7 @@ abstract final class SteadyFlags {
     title: 'LibreLinkUp',
     description: 'Glucose source in setup',
     testDefault: true,
-    storeDefault: false,
+    storeDefault: true,
     builtIn: bool.fromEnvironment(
       'STEADY_FLAG_LIBRELINKUP',
       defaultValue: true,
