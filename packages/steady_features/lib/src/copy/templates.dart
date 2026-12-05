@@ -149,16 +149,18 @@ abstract final class Templates {
   static const infoAverage =
       'The average of your sensor readings over the period, weighted by '
       'the time each reading stands for.';
-  static const infoGmiTitle = 'GMI';
+  static const infoGmiTitle = 'GMI, glucose management indicator';
   static const infoGmi =
-      'Glucose management indicator: {intercept} + {slope} x average '
-      'glucose in mg/dL (Bergenstal et al. 2018). It is an '
-      'estimate from sensor data, not a lab test, and the two can differ.';
+      'A percentage worked out from your average sensor glucose over the '
+      'period. It is an estimate from sensor data, not a lab test, and a lab '
+      'result can differ from it. The formula: {intercept} + {slope} x '
+      'average glucose in mg/dL (Bergenstal et al. 2018).';
   static const infoVariabilityTitle = 'Variability (CV)';
   static const infoVariability =
-      'The coefficient of variation: the standard deviation of your '
-      'readings divided by their average, as a percentage. It describes '
-      'how far readings moved around the average.';
+      'How much your readings moved up and down around their average: the '
+      'bigger the swings, the higher the number. It is the coefficient of '
+      'variation (CV), the standard deviation of the readings divided by '
+      'their average, as a percentage.';
   static const infoWearTitle = 'Sensor data';
   static const infoWear =
       'The share of the period with sensor data. A gap of more than {cap} '

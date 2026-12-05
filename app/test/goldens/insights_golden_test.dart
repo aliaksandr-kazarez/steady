@@ -114,6 +114,7 @@ void main() {
 
   testWidgets('weekly summary, last week and this week', (tester) async {
     await open(tester);
+    await scrollToEnd(tester);
     await tester.tapKey('insights.weekly');
     await shot(tester, 'weekly_last_week');
     await tester.tap(find.bySemanticsLabel('Next week'));
@@ -124,6 +125,7 @@ void main() {
 
   testWidgets('weekly summary, light', (tester) async {
     await open(tester, brightness: Brightness.light);
+    await scrollToEnd(tester);
     await tester.tapKey('insights.weekly');
     await shot(tester, 'weekly_light');
     await tester.unmountApp();

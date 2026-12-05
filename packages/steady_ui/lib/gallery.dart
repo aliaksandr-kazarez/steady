@@ -10,7 +10,12 @@ import 'src/chart/chart_catalog.dart';
 import 'steady_ui.dart';
 
 class CatalogEntry {
-  const CatalogEntry(this.name, this.builder, {this.height = 120});
+  const CatalogEntry(
+    this.name,
+    this.builder, {
+    this.height = 120,
+    this.largeHeight,
+  });
 
   /// File-safe name, e.g. `glucose_readout_stale`.
   final String name;
@@ -18,6 +23,10 @@ class CatalogEntry {
 
   /// Height of the golden surface at 390 wide.
   final double height;
+
+  /// Height at large text, when [height] x 1.7 is not enough (a layout
+  /// that wraps to more rows).
+  final double? largeHeight;
 }
 
 void _noop() {}
@@ -119,6 +128,7 @@ final List<CatalogEntry> steadyCatalog = [
       ],
     ),
     height: 100,
+    largeHeight: 300,
   ),
   CatalogEntry(
     'moment_rows',
@@ -494,6 +504,7 @@ final List<CatalogEntry> steadyCatalog = [
       ],
     ),
     height: 190,
+    largeHeight: 440,
   ),
   CatalogEntry(
     'score_ring',

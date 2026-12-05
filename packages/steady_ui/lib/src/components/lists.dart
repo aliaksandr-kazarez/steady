@@ -62,75 +62,96 @@ class MetricStrip extends StatelessWidget {
   /// "What is this?".
   final String? tapHint;
 
+  /// Text scale from which four tiles go two to a row, so each value keeps
+  /// its unit and each label its size.
+  static const wrapAtTextScale = 1.3;
+
   @override
   Widget build(BuildContext context) {
     final t = context.steady;
     final c = t.colors;
     final hair = _hair(context);
+    final perRow =
+        tiles.length == 4 &&
+            MediaQuery.textScalerOf(context).scale(10) / 10 >= wrapAtTextScale
+        ? 2
+        : tiles.length;
+    Widget tile(int i) {
+      final first = i % perRow == 0, last = i % perRow == perRow - 1;
+      return _tappable(
+        i,
+        '${tiles[i].label}: ${tiles[i].value}${tiles[i].suffix ?? ''}',
+        Container(
+          padding: EdgeInsets.fromLTRB(
+            first ? 0 : t.space.m,
+            t.space.m,
+            last ? 0 : t.space.s,
+            t.space.m,
+          ),
+          decoration: BoxDecoration(
+            border: Border(
+              left: first ? BorderSide.none : hair,
+              top: i >= perRow ? hair : BorderSide.none,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Value and unit stay together: shrink a little, never cut.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text.rich(
+                  TextSpan(
+                    text: tiles[i].value,
+                    children: [
+                      if (tiles[i].suffix != null)
+                        TextSpan(
+                          text: tiles[i].suffix,
+                          style: t.type.footnote.copyWith(
+                            color: c.labelTertiary,
+                          ),
+                        ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  style: t.type.statValue.copyWith(color: c.labelPrimary),
+                ),
+              ),
+              SizedBox(height: t.space.xs),
+              // A long label shrinks a little rather than being cut.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  tiles[i].label.toUpperCase(),
+                  maxLines: 1,
+                  style: t.type.micro.copyWith(color: c.labelTertiary),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Container(
       decoration: BoxDecoration(
         border: framed ? Border(top: hair, bottom: hair) : null,
       ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < tiles.length; i++)
-              Expanded(
-                child: _tappable(
-                  i,
-                  '${tiles[i].label}: ${tiles[i].value}${tiles[i].suffix ?? ''}',
-                  Container(
-                    padding: EdgeInsets.fromLTRB(
-                      i == 0 ? 0 : t.space.m,
-                      t.space.m,
-                      i == tiles.length - 1 ? 0 : t.space.s,
-                      t.space.m,
-                    ),
-                    decoration: BoxDecoration(
-                      border: i == 0 ? null : Border(left: hair),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text.rich(
-                          TextSpan(
-                            text: tiles[i].value,
-                            children: [
-                              if (tiles[i].suffix != null)
-                                TextSpan(
-                                  text: tiles[i].suffix,
-                                  style: t.type.footnote.copyWith(
-                                    color: c.labelTertiary,
-                                  ),
-                                ),
-                            ],
-                          ),
-                          maxLines: 1,
-                          style: t.type.statValue.copyWith(
-                            color: c.labelPrimary,
-                          ),
-                        ),
-                        SizedBox(height: t.space.xs),
-                        // A long label shrinks a little rather than being cut.
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            tiles[i].label.toUpperCase(),
-                            maxLines: 1,
-                            style: t.type.micro.copyWith(
-                              color: c.labelTertiary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+      child: Column(
+        children: [
+          for (var r = 0; r < tiles.length; r += perRow)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = r; i < r + perRow && i < tiles.length; i++)
+                    Expanded(child: tile(i)),
+                ],
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -876,7 +897,7 @@ class FeatureRow extends StatelessWidget {
               width: 32,
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: SteadyIcon(glyph, size: 24, color: c.tint),
+                child: SteadyIcon(glyph, size: 24, color: c.labelSecondary),
               ),
             ),
             SizedBox(width: t.space.m),

@@ -109,8 +109,12 @@ class _SteadyAppState extends State<SteadyApp> with WidgetsBindingObserver {
                 GlobalCupertinoLocalizations.delegate,
               ],
               supportedLocales: AppLocalizations.supportedLocales,
-              builder: (context, child) =>
-                  SteadyTheme(data: theme, child: child!),
+              // Black behind every page, as on iOS: it shows around a page
+              // that a sheet (the log sheet) pushes back.
+              builder: (context, child) => ColoredBox(
+                color: const Color(0xFF000000),
+                child: SteadyTheme(data: theme, child: child!),
+              ),
             );
           },
         ),

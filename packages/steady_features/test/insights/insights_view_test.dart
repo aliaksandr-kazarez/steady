@@ -272,8 +272,13 @@ void main() {
     }
     expect(
       metricInfo(InsightsMetric.gmi).body,
-      startsWith('Glucose management indicator: 3.31 + 0.02392 x'),
+      contains('The formula: 3.31 + 0.02392 x'),
     );
+    // Plain meaning first, the term after it.
+    final cv = metricInfo(InsightsMetric.variability).body;
+    expect(cv, startsWith('How much your readings moved'));
+    expect(cv, contains('coefficient of variation (CV)'));
+    expect(metricInfo(InsightsMetric.gmi).body, contains('not a lab test'));
   });
 
   test('nothing the screen says breaks the wording rules', () {

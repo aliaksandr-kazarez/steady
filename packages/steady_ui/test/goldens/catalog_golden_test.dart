@@ -20,7 +20,9 @@ void main() {
     for (final v in variants.entries) {
       testWidgets('${entry.name} ${v.key}', (tester) async {
         final (theme, scale) = v.value;
-        final height = scale > 1 ? entry.height * 1.7 : entry.height;
+        final height = scale > 1
+            ? entry.largeHeight ?? entry.height * 1.7
+            : entry.height;
         await pumpThemed(
           tester,
           Builder(builder: entry.builder),

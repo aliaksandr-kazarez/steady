@@ -10,8 +10,9 @@ import '../shell/page.dart';
 import '../learn/read_suggestion.dart';
 import 'metric_info_sheet.dart';
 
-/// The Insights tab: a period switch, time in range, the metric strip,
-/// the typical day, overnight, patterns and a link to the weekly summary.
+/// The Insights tab: a period switch, time in range with its legend, the
+/// metric strip, then what this person's data shows (patterns), the
+/// typical day and overnight, a read, and the reports to share.
 /// Everything shown comes formatted from [InsightsCubit].
 class InsightsTab extends StatelessWidget {
   const InsightsTab({super.key});
@@ -131,21 +132,7 @@ class InsightsTab extends StatelessWidget {
         ),
       ),
       SizedBox(height: t.space.s + 2),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < view.legend.length; i++)
-            Expanded(
-              child: Text(
-                view.legend[i],
-                textAlign: i == view.legend.length - 1
-                    ? TextAlign.right
-                    : TextAlign.left,
-                style: legend,
-              ),
-            ),
-        ],
-      ),
+      _Legend(view.legend, style: legend),
       if (view.rangeGoal != null) ...[
         SizedBox(height: t.space.s),
         Text(view.rangeGoal!, key: const Key('insights.goal'), style: legend),
@@ -176,6 +163,21 @@ class InsightsTab extends StatelessWidget {
           ),
         ],
       ),
+      const SectionHeader(Templates.sectionPatterns),
+      if (view.patterns.isEmpty)
+        const InsightSentence(Templates.patternsNone)
+      else
+        Panel(
+          children: [
+            for (final (i, p) in view.patterns.indexed)
+              PatternRow(
+                key: Key('insights.pattern.$i'),
+                title: p.title,
+                subtitle: p.body,
+                framed: false,
+              ),
+          ],
+        ),
       const SectionHeader(Templates.sectionTypicalDay),
       if (view.hasAgp)
         AgpChart(
@@ -203,28 +205,13 @@ class InsightsTab extends StatelessWidget {
         view.overnight ?? Templates.overnightNone,
         key: const Key('insights.overnight'),
       ),
-      const SectionHeader(Templates.sectionPatterns),
-      if (view.patterns.isEmpty)
-        const InsightSentence(Templates.patternsNone)
-      else
-        Panel(
-          children: [
-            for (final (i, p) in view.patterns.indexed)
-              PatternRow(
-                key: Key('insights.pattern.$i'),
-                title: p.title,
-                subtitle: p.body,
-                framed: false,
-              ),
-          ],
-        ),
-      SizedBox(height: t.space.m),
-      _reportLinks(context),
       ReadSuggestionRow(
         place: 'insights',
         triggers: view.readTriggers,
-        padding: EdgeInsets.only(top: t.space.m),
+        padding: EdgeInsets.only(top: t.space.l),
       ),
+      SizedBox(height: t.space.m),
+      _reportLinks(context),
       SizedBox(height: t.space.l),
       Disclaimer('${view.basis} ${view.footer}'),
     ];
@@ -248,4 +235,58 @@ class InsightsTab extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// The shares outside the range under the bar, each with the colour of its
+/// part of the bar: below the range on the left, above it on the right,
+/// where those parts of the bar are. [shares] is very low, low, high, very
+/// high, as [InsightsView.legend] gives them.
+class _Legend extends StatelessWidget {
+  const _Legend(this.shares, {required this.style});
+
+  final List<String> shares;
+  final TextStyle style;
+
+  static const _bands = [
+    GlucoseBand.veryLow,
+    GlucoseBand.low,
+    GlucoseBand.high,
+    GlucoseBand.veryHigh,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.steady;
+    final c = t.colors;
+    Widget entry(int i) => Row(
+      key: Key('insights.legend.${_bands[i].name}'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(
+            color: c.forBandAmount(_bands[i]),
+            shape: BoxShape.circle,
+          ),
+        ),
+        SizedBox(width: t.space.xs + 1),
+        Text(shares[i], style: style),
+      ],
+    );
+    Widget group(List<int> items, WrapAlignment alignment) => Wrap(
+      alignment: alignment,
+      spacing: t.space.m,
+      runSpacing: t.space.xxs,
+      children: [for (final i in items) entry(i)],
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: group(const [0, 1], WrapAlignment.start)),
+        SizedBox(width: t.space.m),
+        Expanded(child: group(const [2, 3], WrapAlignment.end)),
+      ],
+    );
+  }
 }

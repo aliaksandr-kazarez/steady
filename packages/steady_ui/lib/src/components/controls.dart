@@ -74,8 +74,12 @@ class SegmentedPicker<T> extends StatelessWidget {
                       child: Text(
                         o.label,
                         maxLines: 1,
+                        // As iOS: the selected segment semibold, the
+                        // others a step lighter.
                         style: t.type.footnote.copyWith(
-                          fontWeight: FontWeight.w600,
+                          fontWeight: o.value == selected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
                           color: c.labelPrimary,
                         ),
                       ),
@@ -112,19 +116,23 @@ class PrimaryButton extends StatelessWidget {
       onTap: enabled ? onPressed : null,
       semanticLabel: label,
       excludeChildSemantics: true,
-      child: Opacity(
-        opacity: onPressed == null ? 0.4 : 1,
-        child: Container(
-          height: t.radii.buttonHeight,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: c.tint,
-            borderRadius: BorderRadius.circular(t.radii.button),
-          ),
-          child: loading
-              ? CupertinoActivityIndicator(color: c.onTint)
-              : Text(label, style: t.type.headline.copyWith(color: c.onTint)),
+      // Disabled: grey fill and tertiary text, as iOS draws it. The label
+      // stays easy to read; the missing tint is what says "not yet".
+      child: Container(
+        height: t.radii.buttonHeight,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: onPressed == null ? c.fillControl : c.tint,
+          borderRadius: BorderRadius.circular(t.radii.button),
         ),
+        child: loading
+            ? CupertinoActivityIndicator(color: c.onTint)
+            : Text(
+                label,
+                style: t.type.headline.copyWith(
+                  color: onPressed == null ? c.labelTertiary : c.onTint,
+                ),
+              ),
       ),
     );
   }
@@ -206,8 +214,9 @@ class SteadyIconButton extends StatelessWidget {
       child: SizedBox.square(
         dimension: 44,
         child: Center(
-          // Disabled: the glyph alone, in a quieter grey, so a row with
-          // one live and one dead arrow does not read as broken.
+          // Disabled: the glyph alone, in a quieter grey that is still
+          // easy to see, so a row with one live and one dead arrow does not
+          // read as broken.
           child: Container(
             width: diameter,
             height: diameter,
@@ -219,7 +228,7 @@ class SteadyIconButton extends StatelessWidget {
             child: SteadyIcon(
               glyph,
               size: size,
-              color: onPressed == null ? c.labelQuaternary : c.labelPrimary,
+              color: onPressed == null ? c.labelTertiary : c.labelPrimary,
               strokeWidth: strokeWidth,
             ),
           ),

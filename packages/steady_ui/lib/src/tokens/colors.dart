@@ -83,7 +83,7 @@ class SteadyColors {
     labelQuaternary: Color(0xFF636366),
     separator: Color(0x24FFFFFF),
     fillControl: Color(0x3D767680),
-    fillSelected: Color(0xFF636366),
+    fillSelected: Color(0xFF545458),
     selectedShadow: Color(0x00000000),
     tint: Color(0xFF0A84FF),
     onTint: Color(0xFFFFFFFF),
